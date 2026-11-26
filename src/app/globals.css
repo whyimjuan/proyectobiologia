@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/*
+ * AGAVE CASE SYSTEM · Tema "3H Editorial con fotografía", ajustado para proyector:
+ * fondo un poco más claro, texto secundario más brillante y tamaños mínimos mayores.
+ */
+@theme {
+  --color-tinta: #10223a;      /* fondo general */
+  --color-panel: #152d4a;      /* paneles */
+  --color-panel2: #1b3757;
+  --color-navy: #142b45;
+  --color-navy2: #263f59;
+  --color-acero: #526b82;
+  --color-oro: #b69a65;
+  --color-oro2: #dcc48f;       /* dorado claro para texto sobre oscuro */
+  --color-texto: #eef2f6;
+  --color-suave: #b9c6d3;      /* texto secundario (más claro que en pantalla normal) */
+  --color-linea: rgb(220 196 143 / 0.32);
+  --color-linea2: rgb(230 236 242 / 0.14);
+  --color-ok: #6fb08c;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-plex: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-cinzel: var(--font-cinzel-f), serif;
+  --font-serif: var(--font-cormorant), serif;
+}
+
+html {
+  font-size: 16px;
+}
+/* Proyectores típicos 1280×720 / 1366×768: escala ligeramente menor pero legible */
+@media (max-width: 1440px) {
+  html { font-size: 15px; }
+}
+
+body {
+  background: var(--color-tinta);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
+
+/* Panel estándar */
+.panel {
+  background: linear-gradient(180deg, var(--color-panel2), var(--color-panel));
+  border: 1px solid var(--color-linea);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Sección editorial (sin caja, solo línea dorada superior) */
+.seccion {
+  border-top: 1px solid var(--color-oro);
+  position: relative;
+  min-width: 0;
+}
+.titulo-seccion {
+  font-family: var(--font-cinzel);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  color: #f1ebdd;
+}
+
+/* Carpetas digitales */
+.carpeta {
+  position: relative;
+  height: 128px;
+  flex: 0 0 190px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.carpeta:hover { transform: translateY(-3px); }
+.carpeta .pestana {
+  position: absolute; top: -11px; left: 0; width: 70px; height: 15px;
+  background: #22406a; border: 1px solid var(--color-linea); border-bottom: 0;
+  border-radius: 6px 10px 0 0;
+}
+.carpeta .cuerpo {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #24456f, #1a365a);
+  border: 1px solid var(--color-linea);
+  border-radius: 2px 8px 8px 8px;
+}
+.carpeta:hover .cuerpo { border-color: var(--color-oro); }
+
+/* Leaflet en tema oscuro */
+.mapa-oscuro .leaflet-tile-pane { filter: brightness(0.72) saturate(0.6) contrast(1.1) hue-rotate(-8deg); }
+.leaflet-container { font-family: var(--font-sans); background: #0b1828; }
+.leaflet-control-attribution { background: rgb(12 26 43 / 0.75) !important; color: #8d9cab !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #b9c6d3 !important; }
+.etiqueta-mapa {
+  background: rgb(10 22 37 / 0.9); border: 1px solid var(--color-linea); color: #f0f3f6;
+  font: 600 13px var(--font-sans); border-radius: 6px; padding: 5px 10px; box-shadow: none; line-height: 1.25;
+}
+.etiqueta-mapa small { display: block; font-size: 11px; color: var(--color-oro2); font-weight: 400; }
+.leaflet-tooltip.etiqueta-mapa::before { display: none; }
+.punto-mapa {
+  width: 16px; height: 16px; border-radius: 50%; background: var(--color-oro2);
+  border: 2px solid #fff; box-shadow: 0 0 0 4px rgb(220 196 143 / 0.25);
+}
+.punto-mapa.activo { animation: pulso 1.6s ease-out infinite; }
+@keyframes pulso {
+  0% { box-shadow: 0 0 0 0 rgb(220 196 143 / 0.7); }
+  100% { box-shadow: 0 0 0 16px rgb(220 196 143 / 0); }
+}
+.ruta-animada { stroke-dasharray: 8 8; animation: ruta 1s linear infinite; }
+@keyframes ruta { to { stroke-dashoffset: -32; } }
+
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.aparecer { animation: aparecer 0.25s ease; }
+
+/* Barras de desplazamiento discretas */
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ruta-animada, .punto-mapa.activo, .aparecer { animation: none; }
+}
