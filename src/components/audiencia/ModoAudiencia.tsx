@@ -1,212 +1,246 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Maximize, Minimize, X, LayoutGrid, Timer, RotateCcw, MonitorOff, FileText } from "lucide-react";
 import {
-  ChevronLeft, ChevronRight, Maximize, Minimize, X, LayoutGrid, Timer, FileText, MapPin, RotateCcw, Mic, Quote,
-} from "lucide-react";
-import {
-  ACONTECIMIENTOS_CLAVE, CASO, EVIDENCIAS, PROPOSICIONES, SUJETOS, TESTIMONIOS, evidenciaPorId, solidez, type Sitio,
+  ACONTECIMIENTOS_CLAVE, CASO, EVIDENCIAS, LUGARES, PROPOSICIONES, TESTIMONIOS, evidenciaPorId, testimonioPorId, type Evidencia,
 } from "@/data/caso";
 import { useHash } from "@/lib/useHash";
 import { Bandera } from "@/components/Bandera";
-import { Emblema } from "@/components/Emblema";
-import { Etiqueta, SOLIDEZ } from "@/components/ui";
 import { VisorEvidencia } from "@/components/visor/VisorEvidencia";
-import { ICONO_SUJETO } from "@/components/analisis/Sujetos";
 
-type Diapositiva = { titulo: string; render: (abrir: (id: string) => void) => React.ReactNode };
+const MapaRuta = dynamic(() => import("@/components/dashboard/MapaRuta").then((m) => m.MapaRuta), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 grid place-items-center text-suave">Cargando mapa…</div>,
+});
 
-const FOTO: Partial<Record<Sitio, string>> = {
-  arandas: "/img/campo-agave.jpg", ruta: "/img/campo-agave.jpg", pacifico: "/img/puerto.jpg", qinzhou: "/img/puerto.jpg",
-};
+type FaseId = "apertura" | "pruebas" | "clausura";
+type Pantalla = { titulo: string; render: (abrir: (id: string) => void) => React.ReactNode };
+type Fase = { id: FaseId; nombre: string; cuando: string; pantallas: Pantalla[] };
+
 const CAPTURA = "/evidencias/P-09-captura.png";
 
-function Rotulo({ children }: { children: React.ReactNode }) {
-  return <div className="font-mono text-[clamp(13px,1.1vw,17px)] tracking-[0.14em] text-oro2">{children}</div>;
-}
-function Titulo({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-serif mt-2 text-[clamp(40px,4.4vw,76px)] leading-[1.05] font-medium text-[#f6f2e9]">{children}</h2>;
-}
-function BotonPrueba({ id, abrir }: { id: string; abrir: (id: string) => void }) {
+// ── Orden de desahogo: primero lo que incorpora cada testigo, luego el resto ──
+const GRUPOS_PRUEBA: { titulo: string; detalle: string; pruebas: Evidencia[] }[] = (() => {
+  const usadas = new Set<string>();
+  const grupos = TESTIMONIOS.map((t, i) => {
+    const pruebas = (t.pruebas ?? []).filter((id) => !usadas.has(id)).map((id) => evidenciaPorId(id)!).filter(Boolean);
+    pruebas.forEach((e) => usadas.add(e.id));
+    return { titulo: `Testigo ${i + 1} · ${t.testigo}`, detalle: "Pruebas que reconoce durante su declaración", pruebas };
+  });
+  grupos.push({ titulo: "Documentales y periciales", detalle: "Se incorporan por lectura o por su perito", pruebas: EVIDENCIAS.filter((e) => !usadas.has(e.id)) });
+  return grupos;
+})();
+const ORDEN_PRUEBAS = GRUPOS_PRUEBA.flatMap((g) => g.pruebas);
+
+// ─────────────────────────────── Piezas comunes ───────────────────────────────
+
+function Lamina({ fase, children }: { fase: string; children: React.ReactNode }) {
   return (
-    <button onClick={() => abrir(id)} className="inline-flex items-center gap-2 rounded-full border border-oro px-4 py-2 text-[clamp(14px,1.1vw,18px)] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">
-      <FileText size={18} /> {id} · {evidenciaPorId(id)?.nombre}
-    </button>
+    <div className="flex h-full flex-col px-[6vw] pt-[4.5vh] pb-[4vh]">
+      <div className="flex items-end justify-between border-b border-oro pb-2.5 font-mono text-[clamp(12px,0.95vw,16px)] tracking-[0.14em]">
+        <span className="text-oro2">MINISTERIO PÚBLICO DE LA FEDERACIÓN</span>
+        <span className="text-suave">{CASO.causa.toUpperCase()} · {fase.toUpperCase()}</span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col justify-center">{children}</div>
+    </div>
   );
 }
-/** Captura de WhatsApp (P-09) en formato de teléfono. */
-function Captura({ abrir, className = "" }: { abrir: (id: string) => void; className?: string }) {
+function Titulo({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
-    <button onClick={() => abrir("P-09")} className={`overflow-hidden rounded-[28px] border-[6px] border-[#2a3a4f] shadow-[0_30px_60px_rgba(0,0,0,0.5)] ${className}`} title="Abrir P-09">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={CAPTURA} alt="Captura de WhatsApp: mensajes de Jonathan Ming a la inspectora (P-09)" className="h-full w-auto" />
-    </button>
+    <div className="mb-[4vh]">
+      <h2 className="font-serif text-[clamp(34px,3.4vw,58px)] leading-tight font-medium text-[#f3efe6]">{children}</h2>
+      {sub && <p className="mt-1 text-[clamp(15px,1.25vw,21px)] text-suave">{sub}</p>}
+    </div>
+  );
+}
+function Caratula({ acto, nota }: { acto: string; nota: string }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-[8vw] text-center">
+      <div className="font-mono text-[clamp(13px,1.05vw,18px)] tracking-[0.2em] text-suave">TRIBUNAL DE ENJUICIAMIENTO · AUDIENCIA DE JUICIO ORAL</div>
+      <div className="font-mono mt-3 text-[clamp(14px,1.15vw,20px)] tracking-[0.12em] text-oro2">{CASO.causa.toUpperCase()} · CARPETA {CASO.carpeta}</div>
+      <div className="my-[5vh] h-px w-[min(520px,50vw)] bg-oro" />
+      <div className="font-serif text-[clamp(30px,3vw,52px)] leading-tight text-[#f3efe6]">Ministerio Público de la Federación</div>
+      <div className="font-serif my-2 text-[clamp(20px,1.8vw,30px)] text-suave italic">contra</div>
+      <div className="font-serif text-[clamp(30px,3vw,52px)] leading-tight text-[#f3efe6]">{CASO.acusado}</div>
+      <div className="my-[5vh] h-px w-[min(520px,50vw)] bg-oro" />
+      <div className="text-[clamp(20px,1.9vw,32px)] font-medium tracking-[0.18em] text-oro2">{acto.toUpperCase()}</div>
+      <p className="mt-3 max-w-[60vw] text-[clamp(14px,1.15vw,19px)] text-suave">{nota}</p>
+    </div>
   );
 }
 
-const DIAPOSITIVAS: Diapositiva[] = [
+// ─────────────────────────────── Fases ───────────────────────────────
+
+const FASES: Fase[] = [
   {
-    titulo: "Portada",
-    render: () => (
-      <div className="relative h-full overflow-hidden">
-        <div className="absolute inset-0 bg-[url(/img/campo-agave.jpg)] bg-cover bg-center [filter:saturate(.75)_brightness(.85)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_0%,rgb(16_34_58/0.88)_45%,rgb(16_34_58/0.2)_100%)]" />
-        <div className="relative flex h-full flex-col justify-center px-[7vw]">
-          <div className="flex items-center gap-4"><Emblema size={64} /><Rotulo>{CASO.institucion.toUpperCase()}<br />{CASO.causa.toUpperCase()} · CARPETA {CASO.carpeta}</Rotulo></div>
-          <div className="font-mono mt-10 inline-block self-start rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(182_154_101/0.14)] px-4 py-1.5 text-[clamp(14px,1.2vw,20px)] text-oro2">CASO {CASO.caso.toUpperCase()}</div>
-          <h1 className="font-serif mt-5 text-[clamp(64px,7.5vw,132px)] leading-none font-medium text-[#f6f2e9]">{CASO.nombre}</h1>
-          <p className="font-serif mt-3 max-w-[50vw] text-[clamp(22px,2.2vw,38px)] text-[#dfe6ec] italic">{CASO.subtitulo}</p>
-          <div className="my-8 h-0.5 w-24 bg-oro" />
-          <div className="text-[clamp(16px,1.4vw,24px)] text-[#dce3ea]">{CASO.partes}</div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    titulo: "Teoría del caso",
-    render: () => (
-      <div className="flex h-full flex-col justify-center px-[9vw]">
-        <Rotulo>TEORÍA DEL CASO</Rotulo>
-        <div className="relative mt-8 pl-16">
-          <Quote size={56} className="absolute top-0 left-0 text-oro" />
-          <p className="font-serif text-[clamp(32px,3.4vw,62px)] leading-snug text-[#f6f2e9] italic">{CASO.teoria}</p>
-        </div>
-        <div className="mt-12 grid grid-cols-3 gap-6 text-[clamp(16px,1.35vw,23px)]">
-          {["Intentó sobornar y amenazó a una servidora pública.", "Ordenó y pagó un certificado falso.", "Todo para sacar agave azul de México."].map((t, i) => (
-            <div key={t} className="border-t-2 border-oro pt-3"><span className="font-mono text-oro2">PROBAREMOS {i + 1}</span><div className="mt-1">{t}</div></div>
-          ))}
-        </div>
-      </div>
-    ),
-  },
-  {
-    titulo: "Los personajes",
-    render: () => (
-      <div className="flex h-full flex-col justify-center px-[7vw]">
-        <Rotulo>SUJETOS Y ENTIDADES</Rotulo>
-        <Titulo>Quién es quién</Titulo>
-        <div className="mt-10 grid grid-cols-4 gap-4">
-          {SUJETOS.filter((s) => ["S-01", "S-02", "S-03", "S-04", "S-05", "S-06", "S-07", "S-08"].includes(s.id)).map((s) => {
-            const I = ICONO_SUJETO[s.tipo];
-            const destacado = s.id === "S-01" ? "border-oro2 bg-[rgb(182_154_101/0.14)]" : s.rol.startsWith("Testigo") ? "border-[rgb(111_176_140/0.6)] bg-[rgb(111_176_140/0.1)]" : "border-linea2";
-            return (
-              <div key={s.id} className={`flex items-center gap-4 rounded-xl border p-4 ${destacado}`}>
-                <I size={30} className="shrink-0 text-oro2" />
-                <div><div className="text-[clamp(15px,1.25vw,21px)] leading-tight font-medium">{s.nombre}</div><div className="text-[clamp(12px,1vw,17px)] text-oro2">{s.rol}</div></div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    ),
-  },
-  ...ACONTECIMIENTOS_CLAVE.map<Diapositiva>((a, i) => ({
-    titulo: a.titulo,
-    render: (abrir) => {
-      const foto = a.sitio ? FOTO[a.sitio] : undefined;
-      const conCaptura = a.id === "AC-10";
-      return (
-        <div className="relative h-full overflow-hidden">
-          {foto && <div className="absolute inset-y-0 right-0 w-[48%] bg-cover bg-center [filter:saturate(.7)_brightness(.8)]" style={{ backgroundImage: `url(${foto})` }} />}
-          {foto && <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_0%,#10223a_48%,rgb(16_34_58/0.35)_75%,rgb(16_34_58/0.15)_100%)]" />}
-          {conCaptura && <div className="absolute inset-y-[6%] right-[7vw] flex"><Captura abrir={abrir} className="h-full" /></div>}
-          <div className="relative flex h-full max-w-[60vw] flex-col justify-center px-[7vw]">
-            <Rotulo>HECHO CLAVE {i + 1} DE {ACONTECIMIENTOS_CLAVE.length} · {a.fecha.toUpperCase()}{a.hora && ` · ${a.hora} H`}</Rotulo>
-            <Titulo>{a.titulo}</Titulo>
-            <div className="mt-4 flex items-center gap-3 text-[clamp(17px,1.5vw,26px)] text-suave">{a.bandera && <Bandera pais={a.bandera} className="!h-[20px] !w-[30px]" />}<MapPin size={22} /> {a.lugar}</div>
-            <p className="mt-6 text-[clamp(20px,1.8vw,32px)] leading-relaxed text-[#e6ebf0]">{a.descripcion}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              {a.evidencias.map((id) => <BotonPrueba key={id} id={id} abrir={abrir} />)}
-            </div>
-          </div>
-        </div>
-      );
-    },
-  })),
-  {
-    titulo: "Cargos",
-    render: () => (
-      <div className="flex h-full flex-col justify-center px-[7vw]">
-        <Rotulo>LO QUE LA FISCALÍA DEMOSTRARÁ</Rotulo>
-        <Titulo>Cargos y pruebas</Titulo>
-        <div className="mt-8 grid gap-2.5">
-          {PROPOSICIONES.map((p) => {
-            const sol = SOLIDEZ[solidez(p).estado];
-            return (
-              <div key={p.id} className="grid grid-cols-[70px_1.1fr_1fr_280px_140px] items-center gap-5 rounded-lg border border-linea2 px-5 py-3 text-[clamp(14px,1.2vw,21px)]">
-                <span className="font-mono text-oro2">{p.id}</span>
-                <span className="font-medium">{p.cargo}</span>
-                <span className="text-[0.85em] text-suave">{p.fundamento}</span>
-                <span className="font-mono text-[0.78em] text-suave">{[...p.evidencias, ...p.testimonios].join(" · ")}</span>
-                <Etiqueta clase={sol.clase}>{sol.texto}</Etiqueta>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    ),
-  },
-  {
-    titulo: "Las testigos",
-    render: (abrir) => (
-      <div className="flex h-full flex-col justify-center px-[7vw]">
-        <Rotulo>TESTIGOS DE LA FISCALÍA</Rotulo>
-        <Titulo>Las dos vivieron los hechos</Titulo>
-        <div className="mt-10 grid grid-cols-2 gap-8">
-          {TESTIMONIOS.map((t, i) => (
-            <div key={t.id} className="rounded-xl border border-linea p-7">
-              <div className="flex items-center gap-3"><Mic size={28} className="text-oro" /><span className="font-mono text-[clamp(13px,1.05vw,18px)] text-oro2">TESTIGO {i + 1} · {i === 0 ? "DECLARA PRIMERO" : "DECLARA AL FINAL"}</span></div>
-              <div className="font-serif mt-3 text-[clamp(26px,2.4vw,42px)] leading-tight">{t.testigo}</div>
-              <div className="text-[clamp(14px,1.1vw,19px)] text-suave">{t.calidad.split("·")[1]}</div>
-              <p className="mt-4 text-[clamp(17px,1.4vw,25px)] leading-relaxed text-[#e6ebf0] italic">{t.resumen}</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {(t.pruebas ?? []).slice(0, 4).map((id) => (
-                  <button key={id} onClick={() => abrir(id)} className="font-mono rounded-full border border-oro px-3 py-1 text-[clamp(13px,1vw,17px)] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">{id}</button>
+    id: "apertura",
+    nombre: "Alegato de apertura",
+    cuando: "Al inicio, cuando el juez concede la palabra a la Fiscalía. No muestra pruebas: todavía no se han desahogado.",
+    pantallas: [
+      { titulo: "Carátula", render: () => <Caratula acto="Alegato de apertura" nota={`Delitos imputados: ${PROPOSICIONES.filter((p) => p.id !== "C-7").map((p) => p.cargo.split(" (")[0].toLowerCase()).join(", ")}.`} /> },
+      {
+        titulo: "Hechos",
+        render: () => (
+          <Lamina fase="Alegato de apertura">
+            <Titulo sub="Lo que la Fiscalía acreditará en este juicio, en orden cronológico">Los hechos</Titulo>
+            <ol className="relative grid grid-cols-7 gap-[1.4vw]">
+              <div className="absolute top-[7px] right-0 left-0 h-px bg-linea" />
+              {ACONTECIMIENTOS_CLAVE.map((a) => (
+                <li key={a.id} className="relative pt-7">
+                  <span className="absolute top-0 left-0 h-[15px] w-[15px] rounded-full border-2 border-oro bg-tinta" />
+                  <div className="font-mono text-[clamp(13px,1vw,17px)] text-oro2">{a.fecha}{a.hora && ` · ${a.hora}`}</div>
+                  <div className="mt-1 flex items-center gap-1.5 text-[clamp(12px,0.9vw,15px)] text-suave">{a.bandera && <Bandera pais={a.bandera} />}{a.lugar}</div>
+                  <div className="mt-3 text-[clamp(15px,1.2vw,21px)] leading-snug font-medium text-[#eef1f4]">{a.titulo}</div>
+                </li>
+              ))}
+            </ol>
+          </Lamina>
+        ),
+      },
+      {
+        titulo: "Ruta",
+        render: () => (
+          <Lamina fase="Alegato de apertura">
+            <Titulo sub="Del campo en Jalisco al puerto de Qinzhou; las órdenes, desde Shenzhen">La ruta del agave</Titulo>
+            <div className="grid min-h-0 flex-1 grid-cols-[1fr_minmax(260px,24vw)] gap-[2vw]">
+              <div className="relative overflow-hidden rounded-lg border border-linea2"><MapaRuta activo={null} onSeleccionar={() => {}} /></div>
+              <ul className="grid content-center gap-4">
+                {Object.values(LUGARES).map((l) => (
+                  <li key={l.nombre} className="border-l-2 border-oro pl-4">
+                    <div className="text-[clamp(16px,1.3vw,22px)] font-medium">{l.nombre}</div>
+                    <div className="text-[clamp(13px,1vw,17px)] text-suave">{l.detalle}</div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          ))}
-        </div>
-      </div>
-    ),
+          </Lamina>
+        ),
+      },
+      {
+        titulo: "Lo que se acreditará",
+        render: () => (
+          <Lamina fase="Alegato de apertura">
+            <Titulo sub={`Medios de prueba: ${TESTIMONIOS.length} testimonios y ${EVIDENCIAS.length} pruebas documentales y periciales`}>Lo que esta Representación Social acreditará</Titulo>
+            <table className="w-full text-left text-[clamp(15px,1.25vw,22px)]">
+              <tbody>
+                {PROPOSICIONES.map((p) => (
+                  <tr key={p.id} className="border-t border-linea2">
+                    <td className="font-mono w-[6vw] py-[1.3vh] text-oro2">{p.id}</td>
+                    <td className="pr-6 font-medium">{p.cargo}</td>
+                    <td className="text-[0.85em] text-suave">{p.fundamento}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Lamina>
+        ),
+      },
+    ],
   },
   {
-    titulo: "Pruebas",
-    render: (abrir) => (
-      <div className="flex h-full flex-col justify-center px-[6vw]">
-        <Rotulo>ACERVO PROBATORIO</Rotulo>
-        <Titulo>{EVIDENCIAS.length} pruebas de la Fiscalía</Titulo>
-        <div className="mt-8 grid grid-cols-7 gap-3">
-          {EVIDENCIAS.map((e) => (
-            <button key={e.id} onClick={() => abrir(e.id)} className={`rounded-lg border p-3 text-left hover:border-oro2 hover:bg-[rgb(182_154_101/0.08)] ${e.destacada ? "border-oro" : "border-linea2"}`}>
-              <div className="font-mono text-[clamp(13px,1vw,17px)] text-oro2">{e.id}</div>
-              <div className="mt-1 text-[clamp(12px,0.95vw,16px)] leading-snug">{e.nombre}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-    ),
+    id: "pruebas",
+    nombre: "Desahogo de pruebas",
+    cuando: "Mientras declaran las testigos: se exhibe cada prueba en el momento en que la reconocen.",
+    pantallas: [
+      { titulo: "En espera", render: () => <Caratula acto="Desahogo de pruebas" nota="Las pruebas se exhiben conforme las incorpora cada testigo." /> },
+      {
+        titulo: "Registro de pruebas",
+        render: (abrir) => (
+          <Lamina fase="Desahogo de pruebas">
+            <Titulo sub="Seleccione la prueba que se exhibe al tribunal">Registro de pruebas de la Fiscalía</Titulo>
+            <div className="grid grid-cols-3 gap-[2.2vw]">
+              {GRUPOS_PRUEBA.map((g) => (
+                <section key={g.titulo}>
+                  <h3 className="border-b border-oro pb-1.5 text-[clamp(15px,1.2vw,21px)] font-medium">{g.titulo}</h3>
+                  <p className="mt-1 mb-2 text-[clamp(12px,0.9vw,15px)] text-suave">{g.detalle}</p>
+                  <ul>
+                    {g.pruebas.map((e) => (
+                      <li key={e.id}>
+                        <button onClick={() => abrir(e.id)} className="flex w-full items-baseline gap-3 border-b border-linea2 py-[0.9vh] text-left text-[clamp(13px,1vw,17px)] hover:bg-[rgb(182_154_101/0.08)]">
+                          <span className="font-mono w-[3.6em] shrink-0 text-oro2">{e.id}</span>
+                          <span className="leading-snug">{e.nombre}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </Lamina>
+        ),
+      },
+    ],
   },
   {
-    titulo: "Clausura",
-    render: (abrir) => (
-      <div className="relative grid h-full grid-cols-[1fr_auto] items-center gap-[5vw] px-[7vw] py-[5vh]">
-        <div>
-          <Rotulo>ALEGATO DE CLAUSURA</Rotulo>
-          <p className="font-serif mt-6 text-[clamp(34px,3.6vw,66px)] leading-tight text-[#f6f2e9]">«Si no colaboras, esto se va a poner peor para ti.»</p>
-          <p className="mt-2 text-[clamp(15px,1.2vw,20px)] text-suave">Jonathan Ming a la inspectora · 5 ago 2026, 21:47 h · P-09</p>
-          <p className="font-serif mt-8 text-[clamp(26px,2.6vw,46px)] leading-tight text-oro2">«Do it the other way… Approved. Call it consulting.»</p>
-          <p className="mt-2 text-[clamp(15px,1.2vw,20px)] text-suave">Jonathan Ming a Héctor Ruvalcaba · 5 ago 2026, 21:58–22:06 h · P-11</p>
-          <div className="my-8 h-0.5 w-24 bg-oro" />
-          <p className="font-serif text-[clamp(20px,1.8vw,32px)] leading-snug text-[#e6ebf0] italic">{CASO.teoria}</p>
-          <div className="mt-6 text-[clamp(13px,1vw,17px)] tracking-[0.14em] text-oro2">JUSTICIA • INVESTIGACIÓN • VERDAD</div>
-        </div>
-        <Captura abrir={abrir} className="h-[82vh]" />
-      </div>
-    ),
+    id: "clausura",
+    nombre: "Alegato de clausura",
+    cuando: "Al final, después de todas las pruebas. Aquí ya se puede citar lo que quedó probado.",
+    pantallas: [
+      { titulo: "Carátula", render: () => <Caratula acto="Alegato de clausura" nota="Hechos acreditados con las pruebas desahogadas en esta audiencia." /> },
+      {
+        titulo: "Hechos acreditados",
+        render: () => (
+          <Lamina fase="Alegato de clausura">
+            <Titulo sub="Cada cargo, con las pruebas desahogadas que lo acreditan">Hechos acreditados</Titulo>
+            <table className="w-full text-left text-[clamp(14px,1.15vw,20px)]">
+              <tbody>
+                {PROPOSICIONES.map((p) => (
+                  <tr key={p.id} className="border-t border-linea2 align-top">
+                    <td className="font-mono w-[5vw] py-[1.2vh] text-oro2">{p.id}</td>
+                    <td className="w-[30vw] py-[1.2vh] pr-6"><div className="font-medium">{p.cargo}</div><div className="text-[0.8em] text-suave">{p.fundamento}</div></td>
+                    <td className="py-[1.2vh]">
+                      <span className="font-mono text-[0.85em] text-[#dce3ea]">{p.evidencias.join(" · ")}</span>
+                      {p.testimonios.length > 0 && <span className="block text-[0.8em] text-suave">Testimonio de {p.testimonios.map((t) => testimonioPorId(t)?.testigo).join(" y ")}</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Lamina>
+        ),
+      },
+      {
+        titulo: "Prueba central",
+        render: (abrir) => (
+          <Lamina fase="Alegato de clausura">
+            <div className="grid min-h-0 flex-1 grid-cols-[1fr_auto] items-center gap-[5vw]">
+              <div>
+                <div className="font-mono text-[clamp(13px,1vw,17px)] tracking-[0.14em] text-oro2">PRUEBA P-09 · DESAHOGADA CON EL TESTIMONIO DE SILVANA MADRIGAL</div>
+                <blockquote className="mt-6 border-l-2 border-oro pl-6">
+                  <p className="font-serif text-[clamp(28px,2.8vw,50px)] leading-tight text-[#f3efe6]">«Si no colaboras, esto se va a poner peor para ti.»</p>
+                  <footer className="mt-2 text-[clamp(14px,1.1vw,19px)] text-suave">{CASO.acusado} a la inspectora · 5 ago 2026, 21:47 h · P-09</footer>
+                </blockquote>
+                <blockquote className="mt-8 border-l-2 border-linea pl-6">
+                  <p className="font-serif text-[clamp(22px,2.1vw,38px)] leading-tight text-[#e6ebf0]">«Do it the other way… Approved. Call it consulting.»</p>
+                  <footer className="mt-2 text-[clamp(14px,1.1vw,19px)] text-suave">{CASO.acusado} a Héctor Ruvalcaba · 5 ago 2026, 21:58–22:06 h · P-11</footer>
+                </blockquote>
+              </div>
+              <button onClick={() => abrir("P-09")} title="Exhibir P-09" className="h-[68vh] overflow-hidden rounded-[22px] border-[5px] border-[#2a3a4f]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={CAPTURA} alt="Captura de WhatsApp: mensajes de Jonathan Ming a la inspectora (P-09)" className="h-full w-auto" />
+              </button>
+            </div>
+          </Lamina>
+        ),
+      },
+      {
+        titulo: "Petición",
+        render: () => (
+          <Lamina fase="Alegato de clausura">
+            <Titulo>Petición de la Fiscalía</Titulo>
+            <p className="font-serif max-w-[72vw] text-[clamp(24px,2.3vw,42px)] leading-snug text-[#f3efe6]">{CASO.peticion}</p>
+            <p className="mt-[5vh] text-[clamp(16px,1.3vw,22px)] text-oro2">Por lo anterior, esta Representación Social solicita se dicte sentencia condenatoria.</p>
+          </Lamina>
+        ),
+      },
+    ],
   },
 ];
+
+// ─────────────────────────────── Control ───────────────────────────────
 
 function useCronometro() {
   const [inicio, setInicio] = useState(() => Date.now());
@@ -216,19 +250,47 @@ function useCronometro() {
     return () => clearInterval(t);
   }, []);
   const s = Math.max(0, Math.floor((ahora - inicio) / 1000));
-  return { texto: `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`, reiniciar: () => { setInicio(Date.now()); setAhora(Date.now()); } };
+  const reiniciar = useCallback(() => { setInicio(Date.now()); setAhora(Date.now()); }, []);
+  return { texto: `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`, reiniciar };
+}
+
+function Seleccion({ elegir }: { elegir: (f: FaseId) => void }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-[7vw]">
+      <div className="font-mono text-[13px] tracking-[0.2em] text-oro2">{CASO.causa.toUpperCase()} · MODO AUDIENCIA</div>
+      <h1 className="font-serif mt-2 text-[clamp(36px,3.6vw,60px)] font-medium">¿Qué parte del juicio va a presentar?</h1>
+      <div className="mt-10 grid w-full max-w-6xl grid-cols-3 gap-6">
+        {FASES.map((f, i) => (
+          <button key={f.id} onClick={() => elegir(f.id)} className="rounded-xl border border-linea2 p-6 text-left hover:border-oro hover:bg-[rgb(182_154_101/0.06)]">
+            <div className="font-mono text-[13px] text-oro2">{String(i + 1).padStart(2, "0")} · {f.pantallas.length} PANTALLAS</div>
+            <div className="font-serif mt-2 text-[28px] leading-tight">{f.nombre}</div>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-suave">{f.cuando}</p>
+            <ul className="mt-4 grid gap-1 text-[13.5px] text-[#dce3ea]">{f.pantallas.map((p) => <li key={p.titulo}>· {p.titulo}</li>)}</ul>
+          </button>
+        ))}
+      </div>
+      <p className="mt-8 max-w-4xl text-center text-[14px] text-suave">
+        Mientras hablan la Defensa o sus testigos, pulse <b className="text-texto">B</b> para dejar la pantalla en negro. Atajos: ← → avanzar · F pantalla completa · G índice · Esc volver.
+      </p>
+    </div>
+  );
 }
 
 export function ModoAudiencia() {
   const router = useRouter();
   const [hash, setHash] = useHash();
-  const n = Math.min(Math.max((parseInt(hash, 10) || 1) - 1, 0), DIAPOSITIVAS.length - 1);
+  const m = /^(apertura|pruebas|clausura)-(\d+)$/.exec(hash);
+  const fase = m ? FASES.find((f) => f.id === m[1])! : null;
+  const total = fase?.pantallas.length ?? 0;
+  const n = fase && m ? Math.min(Math.max(parseInt(m[2], 10) - 1, 0), total - 1) : 0;
   const [indice, setIndice] = useState(false);
+  const [negro, setNegro] = useState(false);
   const [completa, setCompleta] = useState(false);
   const [evAbierta, setEvAbierta] = useState<string | null>(null);
-  const crono = useCronometro();
+  const { texto: tiempo, reiniciar } = useCronometro();
 
-  const ir = useCallback((i: number) => setHash(String(Math.min(Math.max(i, 0), DIAPOSITIVAS.length - 1) + 1)), [setHash]);
+  const ir = useCallback((i: number) => { if (fase) setHash(`${fase.id}-${Math.min(Math.max(i, 0), fase.pantallas.length - 1) + 1}`); }, [fase, setHash]);
+  const elegir = useCallback((f: FaseId) => { setHash(`${f}-1`); reiniciar(); }, [setHash, reiniciar]);
   const salir = useCallback(() => { if (document.fullscreenElement) document.exitFullscreen(); router.push("/"); }, [router]);
   const alternarCompleta = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
 
@@ -241,56 +303,78 @@ export function ModoAudiencia() {
   useEffect(() => {
     if (evAbierta) return; // el visor maneja sus propias teclas
     const h = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "b") { setNegro((v) => !v); return; }
+      if (k === "f") alternarCompleta();
+      if (e.key === "Escape" && !document.fullscreenElement) {
+        if (negro) setNegro(false);
+        else if (indice) setIndice(false);
+        else if (fase) setHash("");
+        else salir();
+      }
+      if (!fase || negro) return;
       if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(n + 1); }
       if (["ArrowLeft", "PageUp"].includes(e.key)) ir(n - 1);
       if (e.key === "Home") ir(0);
-      if (e.key === "End") ir(DIAPOSITIVAS.length - 1);
-      if (e.key.toLowerCase() === "f") alternarCompleta();
-      if (e.key.toLowerCase() === "g") setIndice((v) => !v);
-      if (e.key === "Escape" && !document.fullscreenElement) { if (indice) setIndice(false); else salir(); }
+      if (e.key === "End") ir(total - 1);
+      if (k === "g") setIndice((v) => !v);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [n, ir, salir, indice, evAbierta]);
+  }, [n, total, fase, ir, salir, indice, negro, evAbierta, setHash]);
 
   const ev = evAbierta ? evidenciaPorId(evAbierta) : null;
-  const d = DIAPOSITIVAS[n];
+  const p = fase?.pantallas[n];
 
   return (
     <div className="fixed inset-0 z-[1800] flex flex-col bg-tinta">
-      <div key={n} className="aparecer relative min-h-0 flex-1">{d.render(setEvAbierta)}</div>
+      <div className="relative min-h-0 flex-1">
+        {fase && p ? p.render(setEvAbierta) : <Seleccion elegir={elegir} />}
+        {negro && (
+          <button onClick={() => setNegro(false)} className="absolute inset-0 z-20 cursor-default bg-black" aria-label="Pantalla en negro. Pulse B para volver." />
+        )}
+      </div>
 
       {/* Barra de control */}
       <div className="relative flex items-center gap-3 border-t border-linea bg-[rgb(9_20_34/0.92)] px-5 py-2.5 text-[13px]">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-white/10"><div className="h-full bg-oro2 transition-[width] duration-300" style={{ width: `${((n + 1) / DIAPOSITIVAS.length) * 100}%` }} /></div>
+        {fase && <div className="absolute inset-x-0 top-0 h-[2px] bg-white/10"><div className="h-full bg-oro2" style={{ width: `${((n + 1) / total) * 100}%` }} /></div>}
         <span className="text-[11px] font-semibold tracking-[0.12em] text-oro2">MATERIAL FICTICIO — SIMULACIÓN ACADÉMICA</span>
-        <span className="truncate text-suave">· {CASO.causa} · {d.titulo}</span>
+        <span className="truncate text-suave">· {CASO.causa}{fase && ` · ${fase.nombre} · ${p?.titulo}`}</span>
         <div className="ml-auto flex items-center gap-2">
-          <span className="font-mono flex items-center gap-1.5 text-suave" title="Tiempo de exposición"><Timer size={15} /> {crono.texto}</span>
-          <button onClick={crono.reiniciar} className="grid h-8 w-8 place-items-center rounded text-suave hover:text-white" aria-label="Reiniciar cronómetro"><RotateCcw size={15} /></button>
-          <button onClick={() => ir(n - 1)} disabled={n === 0} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro disabled:opacity-30" aria-label="Diapositiva anterior"><ChevronLeft size={17} /></button>
-          <span className="font-mono w-14 text-center">{n + 1} / {DIAPOSITIVAS.length}</span>
-          <button onClick={() => ir(n + 1)} disabled={n === DIAPOSITIVAS.length - 1} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro disabled:opacity-30" aria-label="Diapositiva siguiente"><ChevronRight size={17} /></button>
-          <button onClick={() => setIndice((v) => !v)} className={`grid h-8 w-8 place-items-center rounded border ${indice ? "border-oro text-oro2" : "border-linea2"} hover:border-oro`} aria-label="Índice de diapositivas (G)"><LayoutGrid size={16} /></button>
-          <button onClick={alternarCompleta} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro" aria-label="Pantalla completa (F)">{completa ? <Minimize size={16} /> : <Maximize size={16} />}</button>
-          <button onClick={salir} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro" aria-label="Salir del modo presentación"><X size={17} /></button>
+          <span className="font-mono flex items-center gap-1.5 text-suave" title="Tiempo de exposición"><Timer size={15} /> {tiempo}</span>
+          <button onClick={reiniciar} className="grid h-8 w-8 place-items-center rounded text-suave hover:text-white" aria-label="Reiniciar cronómetro" title="Reiniciar cronómetro"><RotateCcw size={15} /></button>
+          {fase && (
+            <>
+              <button onClick={() => ir(n - 1)} disabled={n === 0} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro disabled:opacity-30" aria-label="Pantalla anterior"><ChevronLeft size={17} /></button>
+              <span className="font-mono w-12 text-center">{n + 1} / {total}</span>
+              <button onClick={() => ir(n + 1)} disabled={n === total - 1} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro disabled:opacity-30" aria-label="Pantalla siguiente"><ChevronRight size={17} /></button>
+              <button onClick={() => setIndice((v) => !v)} className={`grid h-8 w-8 place-items-center rounded border ${indice ? "border-oro text-oro2" : "border-linea2"} hover:border-oro`} aria-label="Índice (G)" title="Índice (G)"><LayoutGrid size={16} /></button>
+            </>
+          )}
+          <button onClick={() => setNegro((v) => !v)} className={`grid h-8 w-8 place-items-center rounded border ${negro ? "border-oro text-oro2" : "border-linea2"} hover:border-oro`} aria-label="Pantalla en negro (B)" title="Pantalla en negro (B)"><MonitorOff size={16} /></button>
+          <button onClick={alternarCompleta} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro" aria-label="Pantalla completa (F)" title="Pantalla completa (F)">{completa ? <Minimize size={16} /> : <Maximize size={16} />}</button>
+          <button onClick={() => (fase ? setHash("") : salir())} className="grid h-8 w-8 place-items-center rounded border border-linea2 hover:border-oro" aria-label={fase ? "Volver a elegir fase" : "Salir del modo audiencia"} title={fase ? "Volver a elegir fase" : "Salir"}><X size={17} /></button>
         </div>
       </div>
 
-      {indice && (
-        <div className="aparecer absolute inset-x-0 bottom-[54px] z-10 border-t border-linea bg-[rgb(12_26_43/0.97)] p-5">
-          <div className="grid grid-cols-5 gap-3 xl:grid-cols-7">
-            {DIAPOSITIVAS.map((x, i) => (
-              <button key={x.titulo + i} onClick={() => { ir(i); setIndice(false); }} className={`rounded-lg border px-3 py-3 text-left text-[13px] ${i === n ? "border-oro2 bg-[rgb(182_154_101/0.15)]" : "border-linea2 hover:border-oro"}`}>
+      {indice && fase && (
+        <div className="absolute inset-x-0 bottom-[54px] z-10 border-t border-linea bg-[rgb(12_26_43/0.97)] p-5">
+          <div className="flex flex-wrap gap-3">
+            {fase.pantallas.map((x, i) => (
+              <button key={x.titulo} onClick={() => { ir(i); setIndice(false); }} className={`min-w-[170px] rounded-lg border px-3 py-3 text-left text-[13px] ${i === n ? "border-oro2 bg-[rgb(182_154_101/0.15)]" : "border-linea2 hover:border-oro"}`}>
                 <span className="font-mono block text-oro2">{String(i + 1).padStart(2, "0")}</span>{x.titulo}
               </button>
             ))}
+            <div className="ml-auto flex items-center gap-2">
+              {FASES.filter((f) => f.id !== fase.id).map((f) => (
+                <button key={f.id} onClick={() => { elegir(f.id); setIndice(false); }} className="rounded-lg border border-linea2 px-3 py-2 text-[13px] hover:border-oro"><FileText size={14} className="mr-1.5 inline text-oro" />{f.nombre}</button>
+              ))}
+            </div>
           </div>
-          <p className="mt-3 text-[12px] text-suave">Atajos: ← → avanzar · F pantalla completa · G índice · Esc salir</p>
         </div>
       )}
 
-      {ev && <VisorEvidencia evidencia={ev} cambiar={setEvAbierta} cerrar={() => setEvAbierta(null)} />}
+      {ev && <VisorEvidencia evidencia={ev} lista={ORDEN_PRUEBAS} cambiar={setEvAbierta} cerrar={() => setEvAbierta(null)} sala />}
     </div>
   );
 }

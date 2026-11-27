@@ -11,8 +11,12 @@ import { VisorArchivo } from "./VisorArchivo";
 
 /** Ventana completa para examinar una evidencia: documento + metadatos + vínculos. */
 export function VisorEvidencia({
-  evidencia, lista = EVIDENCIAS, cambiar, cerrar,
-}: { evidencia: Evidencia; lista?: Evidencia[]; cambiar: (id: string) => void; cerrar: () => void }) {
+  evidencia, lista = EVIDENCIAS, cambiar, cerrar, sala = false,
+}: {
+  evidencia: Evidencia; lista?: Evidencia[]; cambiar: (id: string) => void; cerrar: () => void;
+  /** Modo sala: solo el documento y sus datos de identificación, sin análisis interno. */
+  sala?: boolean;
+}) {
   const i = lista.findIndex((e) => e.id === evidencia.id);
   const anterior = i > 0 ? lista[i - 1] : null;
   const siguiente = i >= 0 && i < lista.length - 1 ? lista[i + 1] : null;
@@ -48,10 +52,16 @@ export function VisorEvidencia({
       <div className="flex items-center gap-3 border-b border-linea px-6 py-3">
         <FileText className="text-oro" size={22} />
         <div className="min-w-0">
-          <div className="font-mono text-[12px] tracking-[0.1em] text-oro2">EVIDENCIA {i + 1} DE {lista.length}</div>
+          <div className="font-mono text-[12px] tracking-[0.1em] text-oro2">
+            {sala ? `SE EXHIBE AL TRIBUNAL${evidencia.presenta ? ` · LA INCORPORA: ${evidencia.presenta.toUpperCase()}` : ""}` : `EVIDENCIA ${i + 1} DE ${lista.length}`}
+          </div>
           <div className="font-plex truncate text-[18px] font-medium">{evidencia.id} · {evidencia.nombre}</div>
         </div>
-        <Etiqueta clase={est.clase}>{est.texto}</Etiqueta>
+        {sala ? (
+          <span className="font-mono text-[13px] text-suave">{[evidencia.folio && `Folio ${evidencia.folio}`, evidencia.fecha].filter(Boolean).join(" · ")}</span>
+        ) : (
+          <Etiqueta clase={est.clase}>{est.texto}</Etiqueta>
+        )}
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => anterior && cambiar(anterior.id)} disabled={!anterior} className="inline-flex items-center gap-1 rounded-md border border-linea2 px-3 py-1.5 text-[13px] text-suave hover:border-oro hover:text-oro2 disabled:opacity-35"><ChevronLeft size={16} /> Anterior</button>
           <button onClick={() => siguiente && cambiar(siguiente.id)} disabled={!siguiente} className="inline-flex items-center gap-1 rounded-md border border-linea2 px-3 py-1.5 text-[13px] text-suave hover:border-oro hover:text-oro2 disabled:opacity-35">Siguiente <ChevronRight size={16} /></button>
@@ -59,12 +69,12 @@ export function VisorEvidencia({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 gap-5 p-5 lg:grid-cols-[1fr_360px]">
+      <div className={`grid min-h-0 flex-1 gap-5 p-5 ${sala ? "" : "lg:grid-cols-[1fr_360px]"}`}>
         <div className="min-h-0">
           <VisorArchivo key={evidencia.id} archivos={archivos} titulo={`${evidencia.id} · ${evidencia.nombre}`} />
         </div>
 
-        <aside className="sin-barra min-h-0 overflow-y-auto pr-1">
+        {!sala && <aside className="sin-barra min-h-0 overflow-y-auto pr-1">
           <h3 className="titulo-seccion border-t border-oro pt-3">Metadatos</h3>
           <dl className="mt-2">
             {metadatos.map(([k, v]) => (
@@ -108,7 +118,7 @@ export function VisorEvidencia({
           <Link href={`/custodia/#${evidencia.id}`} className="mt-6 flex items-center gap-2 rounded-md border border-oro px-3 py-2 text-[13.5px] text-oro2 hover:bg-[rgb(182_154_101/0.12)]">
             <ShieldCheck size={16} /> Ver cadena de custodia
           </Link>
-        </aside>
+        </aside>}
       </div>
     </div>
   );

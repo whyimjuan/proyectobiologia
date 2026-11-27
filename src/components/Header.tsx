@@ -187,7 +187,7 @@ export function Header() {
               <div className="text-[12px] text-suave">Equipo de la Fiscalía · Usuario de demostración</div>
             </div>
             <div className="my-1 border-t border-linea2" />
-            <Link href="/audiencia/" onClick={() => setPerfil(false)} className="block rounded-md px-3 py-2 text-[14px] hover:bg-white/5">Iniciar modo presentación</Link>
+            <Link href="/audiencia/" onClick={() => setPerfil(false)} className="block rounded-md px-3 py-2 text-[14px] hover:bg-white/5">Iniciar modo audiencia</Link>
             <Link href="/caso/" onClick={() => setPerfil(false)} className="block rounded-md px-3 py-2 text-[14px] hover:bg-white/5">Información del caso</Link>
           </div>
         )}

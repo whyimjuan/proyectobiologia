@@ -102,11 +102,7 @@ export function TeoriaCaso() {
 
       <section id="peticion" className="seccion scroll-mt-24">
         <h2 className="titulo-seccion py-3">5 · Petición</h2>
-        <p className="font-serif max-w-4xl text-[22px] leading-relaxed">
-          La Fiscalía solicita al jurado que declare a {CASO.acusado} responsable de cohecho y amenazas como autor directo, y de
-          falsificación, uso de documento falso y contrabando como autor mediato: nunca tocó el agave, pero cada paso lo
-          ordenó y lo pagó él.
-        </p>
+        <p className="font-serif max-w-4xl text-[22px] leading-relaxed">{CASO.peticion}</p>
         <p className="mt-3 text-[13px] text-suave">Material ficticio — simulación académica.</p>
       </section>
     </div>

@@ -168,7 +168,7 @@ export function Dashboard() {
               { href: "/evidencias/", t: "Consultar evidencias", i: Folder },
               { href: "/cronologia/", t: "Ver cronología", i: Clock },
               { href: "/mapa/", t: "Abrir mapa", i: MapIcon },
-              { href: "/audiencia/", t: "Iniciar presentación", i: Presentation },
+              { href: "/audiencia/", t: "Modo audiencia", i: Presentation },
             ].map(({ href, t, i: I }) => (
               <Link key={href} href={href} className="flex h-[130px] flex-col items-center justify-center gap-3 rounded-lg border border-[rgb(220_196_143/0.28)] px-2 text-center text-[14px] leading-tight hover:border-oro hover:bg-[rgb(182_154_101/0.08)]">
                 <I size={34} strokeWidth={1.3} className="text-oro" />

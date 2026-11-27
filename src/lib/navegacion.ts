@@ -33,7 +33,7 @@ export const MENU: { grupo: string; items: ItemMenu[] }[] = [
       { href: "/teoria/", titulo: "Teoría del caso", icono: BookOpen, fase: 5 },
     ],
   },
-  { grupo: "Audiencia", items: [{ href: "/audiencia/", titulo: "Modo presentación", icono: Presentation, fase: 5 }] },
+  { grupo: "Audiencia", items: [{ href: "/audiencia/", titulo: "Modo audiencia", icono: Presentation, fase: 5 }] },
 ];
 
 export const TODAS_LAS_SECCIONES = MENU.flatMap((g) => g.items);

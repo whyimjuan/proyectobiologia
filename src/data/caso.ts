@@ -28,6 +28,8 @@ export const CASO = {
   material: "2,000 kg de hijuelos de agave azul (≈800 plantas, 180 huacales)",
   teoria:
     "Jonathan Ming intentó comprar a una inspectora honesta. Cuando ella dijo que no, la amenazó y falsificó su firma. Nunca tocó el agave, pero cada paso lo ordenó y lo pagó él.",
+  peticion:
+    "La Fiscalía solicita al jurado que declare a Jonathan Ming responsable de cohecho y amenazas como autor directo, y de falsificación, uso de documento falso y contrabando como autor mediato: nunca tocó el agave, pero cada paso lo ordenó y lo pagó él.",
   resumen:
     "Jonathan Ming, ciudadano chino y presidente de Fa-Yo-Kong Group, un conglomerado valuado en 2,000 millones de dólares, planeó producir “tequila” en China. A través de su filial mexicana compró 2 toneladas de hijuelos de agave azul en Arandas, Jalisco, el 5 de agosto de 2026. Esa misma noche ofreció dinero por WhatsApp a la inspectora fitosanitaria Silvana Madrigal para no revisar el origen del agave; ella se negó y él la amenazó. Entonces pagó $85,000 a un gestor para fabricar un certificado fitosanitario falso con el nombre de Silvana. El contenedor zarpó de Manzanillo el 10 de agosto; en el puerto de Qinzhou, China, la aduana descubrió agave azul infestado de picudo. Jonathan ordenó borrar todo, compró un boleto solo de ida y fue detenido en Fráncfort, Alemania, el 20 de septiembre de 2026.",
 } as const;
