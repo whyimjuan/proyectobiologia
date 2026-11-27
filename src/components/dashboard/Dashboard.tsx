@@ -70,7 +70,12 @@ export function Dashboard() {
       {/* ── Fila 1: portada del caso + mapa ───────────────────────────── */}
       <div className="grid min-h-[320px] gap-5 xl:grid-cols-[1.12fr_1fr]">
         <section className="panel">
-          <div className="relative z-10 w-full max-w-[640px] px-8 py-6">
+          <Link href="/sujetos/#S-01" className="absolute top-6 right-6 z-20 hidden w-[118px] text-center 2xl:block lg:block" title="Ver ficha de Jonathan Ming">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/jonathan-ming.webp" alt="Fotografía de Jonathan Ming" className="aspect-[4/5] w-full border border-linea object-cover object-[50%_22%]" />
+            <span className="mt-1 block text-[11.5px] text-suave">Acusado</span>
+          </Link>
+          <div className="relative z-10 w-full max-w-[640px] px-8 py-6 lg:pr-[150px]">
             <span className="font-mono inline-block rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(17_17_17/0.14)] px-3 py-1 text-[13.5px] font-medium tracking-[0.05em] text-oro2">
               EXPEDIENTE: {CASO.expediente}
             </span>

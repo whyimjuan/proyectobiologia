@@ -370,7 +370,7 @@ export type Sujeto = {
 };
 
 export const SUJETOS: Sujeto[] = [
-  { id: "S-01", nombre: "Jonathan Ming", tipo: "persona", rol: "Acusado", pais: "CN", situacion: "Detenido el 20/09/2026 en Fráncfort",
+  { id: "S-01", nombre: "Jonathan Ming", tipo: "persona", rol: "Acusado", pais: "CN", foto: "/img/jonathan-ming.webp", situacion: "Detenido el 20/09/2026 en Fráncfort",
     descripcion: "Ciudadano chino, nacido el 14 de marzo de 1971 en Shenzhen. Presidente y accionista mayoritario de Fa-Yo-Kong Group y presidente del Consejo de Fa-Yo-Kong de México. Nunca estuvo en México durante los hechos: dirigió todo por correo, WhatsApp, WeChat, videollamadas y banca electrónica (usuario JMING)." },
   { id: "S-02", nombre: "Fa-Yo-Kong Group Holdings", tipo: "empresa", rol: "Conglomerado · Shenzhen", pais: "CN",
     descripcion: "Conglomerado de comercio internacional valuado en ~2,000 millones de dólares, con operaciones en más de 30 países. Controlado por Jonathan Ming." },

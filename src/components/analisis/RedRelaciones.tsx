@@ -11,7 +11,7 @@ import { RELACIONES, SUJETOS, sujetoPorId, type Corroboracion, type Sujeto } fro
 import { ETIQUETA_CORROBORACION } from "@/lib/corroboracion";
 import { useHash } from "@/lib/useHash";
 import { Chip, EncabezadoPagina, Etiqueta } from "@/components/ui";
-import { ICONO_SUJETO } from "./Sujetos";
+import { FotoSujeto } from "@/components/FotoSujeto";
 
 /** Posiciones fijas de la red (legibles en proyector). */
 const POS: Record<string, { x: number; y: number }> = {
@@ -39,7 +39,6 @@ type DatosNodo = { sujeto: Sujeto; atenuado: boolean; elegido: boolean };
 
 function NodoSujeto({ data }: NodeProps<Node<DatosNodo>>) {
   const s = data.sujeto;
-  const I = ICONO_SUJETO[s.tipo];
   return (
     <div
       className={`flex w-[230px] items-center gap-3 rounded-xl border px-3.5 py-3 transition-opacity ${
@@ -47,7 +46,7 @@ function NodoSujeto({ data }: NodeProps<Node<DatosNodo>>) {
       } ${data.atenuado ? "opacity-30" : ""}`}
     >
       <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-oro" />
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-linea"><I size={19} className="text-oro2" /></span>
+      <FotoSujeto sujeto={s} tam={40} icono={19} className="border-linea" />
       <div className="min-w-0">
         <div className="text-[14px] leading-tight font-medium text-texto">{s.nombre}</div>
         <div className="text-[12px] text-oro2">{s.rol}</div>

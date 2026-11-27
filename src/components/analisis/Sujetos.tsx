@@ -8,6 +8,7 @@ import { ETIQUETA_CORROBORACION } from "@/lib/corroboracion";
 import { useHash } from "@/lib/useHash";
 import { Bandera } from "@/components/Bandera";
 import { Chip, EncabezadoPagina, Etiqueta } from "@/components/ui";
+import { FotoSujeto } from "@/components/FotoSujeto";
 
 export const ICONO_SUJETO: Record<TipoSujeto, React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>> = {
   persona: User, empresa: Building2, autoridad: Landmark, objeto: Package,
@@ -26,7 +27,6 @@ export function Sujetos() {
   const lista = SUJETOS.filter((s) => tipo === "todos" || s.tipo === tipo);
   const relaciones = RELACIONES.filter((r) => r.de === sel.id || r.a === sel.id);
   const evidencias = EVIDENCIAS.filter((e) => e.sujetos?.includes(sel.id) || relaciones.some((r) => r.evidencias.includes(e.id)));
-  const I = ICONO_SUJETO[sel.tipo];
 
   return (
     <div className="grid gap-6 pb-4">
@@ -40,14 +40,11 @@ export function Sujetos() {
       <div className="grid gap-6 xl:grid-cols-[1fr_440px]">
         <div className="grid content-start gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {lista.map((s) => {
-            const Ic = ICONO_SUJETO[s.tipo];
             const on = s.id === sel.id;
             return (
               <button key={s.id} id={`tarjeta-${s.id}`} onClick={() => setHash(s.id)} className={`panel p-5 text-left transition-colors ${on ? "border-oro2 shadow-[0_0_0_1px_var(--color-oro2)]" : "hover:border-oro"}`}>
                 <div className="flex items-start gap-3">
-                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border ${s.id === "S-01" ? "border-oro2 bg-[rgb(17_17_17/0.18)]" : "border-linea"}`}>
-                    <Ic size={22} strokeWidth={1.5} className="text-oro2" />
-                  </span>
+                  <FotoSujeto sujeto={s} tam={48} icono={22} className={s.id === "S-01" ? "border-oro2 bg-[rgb(17_17_17/0.18)]" : "border-linea"} />
                   <div className="min-w-0">
                     <div className="font-mono text-[12px] text-suave">{s.id}</div>
                     <div className="font-plex text-[16.5px] leading-snug font-medium">{s.nombre}</div>
@@ -63,10 +60,12 @@ export function Sujetos() {
         </div>
 
         <aside className="panel aparecer self-start p-6 xl:sticky xl:top-[96px]" key={sel.id}>
+          {sel.foto && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={sel.foto} alt={`Fotografía de ${sel.nombre}`} className="mb-4 aspect-[4/5] w-full border border-linea object-cover object-[50%_20%]" />
+          )}
           <div className="flex items-center gap-4">
-            <span className="grid h-16 w-16 place-items-center rounded-full border border-oro bg-[rgb(17_17_17/0.12)]">
-              <I size={30} strokeWidth={1.3} className="text-oro2" />
-            </span>
+            <FotoSujeto sujeto={{ ...sel, foto: undefined }} tam={64} icono={30} className="border-oro bg-[rgb(17_17_17/0.12)]" />
             <div>
               <div className="font-mono text-[12.5px] text-oro2">{sel.id} · {sel.rol.toUpperCase()}</div>
               <h2 className="font-serif text-[30px] leading-tight">{sel.nombre}</h2>
