@@ -144,9 +144,36 @@ export type Evidencia = {
   fuente: string;
   fecha: string;
   estado: EstadoEvidencia;
-  /** Ruta del archivo dentro de /public/evidencias (PDF o imagen). */
+  /**
+   * Archivo dentro de /public/evidencias: PDF (.pdf) o imagen (.jpg, .png, .webp).
+   * Ejemplo: archivo: "/evidencias/EV-001.pdf". Para varias imágenes usa `archivos`.
+   */
   archivo?: string;
+  archivos?: string[];
+  /** Sujetos relacionados (ids de SUJETOS). */
+  sujetos?: string[];
+  /** Registros de cadena de custodia (opcional). */
+  custodia?: RegistroCustodia[];
   pendiente?: boolean;
+};
+
+/** Etapas estándar de la cadena de custodia. */
+export const ETAPAS_CUSTODIA = [
+  { id: "obtencion", nombre: "Obtención / recolección" },
+  { id: "embalaje", nombre: "Embalaje y etiquetado" },
+  { id: "traslado", nombre: "Traslado" },
+  { id: "recepcion", nombre: "Recepción y registro" },
+  { id: "analisis", nombre: "Análisis / revisión" },
+  { id: "resguardo", nombre: "Resguardo" },
+] as const;
+export type EtapaCustodia = (typeof ETAPAS_CUSTODIA)[number]["id"];
+
+export type RegistroCustodia = {
+  etapa: EtapaCustodia;
+  fecha: string;
+  responsable: string;
+  lugar?: string;
+  nota?: string;
 };
 
 /** Espacios para las 8 evidencias del equipo. Sustituir por las reales. */
@@ -161,14 +188,164 @@ export const EVIDENCIAS: Evidencia[] = [
   { id: "EV-008", nombre: "Evidencia 8 (por registrar)", categoria: "periciales", descripcion: "", fuente: "", fecha: "Septiembre 2026", estado: "en-revision", pendiente: true },
 ];
 
-export const TOTAL_TESTIMONIOS = 6;
-
 export function evidenciaPorId(id: string) {
   return EVIDENCIAS.find((e) => e.id === id);
 }
 
+/** Todos los archivos de una evidencia (vacío si aún no se carga). */
+export function archivosDe(e: { archivo?: string; archivos?: string[] }) {
+  return [...(e.archivo ? [e.archivo] : []), ...(e.archivos ?? [])];
+}
+
+export function tipoArchivo(ruta: string): "pdf" | "imagen" | "audio" | "video" | "otro" {
+  const ext = ruta.split(".").pop()?.toLowerCase() ?? "";
+  if (ext === "pdf") return "pdf";
+  if (["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(ext)) return "imagen";
+  if (["mp3", "wav", "m4a", "ogg"].includes(ext)) return "audio";
+  if (["mp4", "webm", "mov"].includes(ext)) return "video";
+  return "otro";
+}
+
+/** Acontecimientos en los que aparece una evidencia. */
+export function acontecimientosDe(evId: string) {
+  return ACONTECIMIENTOS.filter((a) => a.evidencias.includes(evId));
+}
+
+// ─────────────────────────── Sujetos y entidades ───────────────────────────
+
+export type TipoSujeto = "persona" | "empresa" | "autoridad" | "objeto";
+
+export type Sujeto = {
+  id: string;
+  nombre: string;
+  tipo: TipoSujeto;
+  rol: string;
+  descripcion: string;
+  pais?: "MX" | "CN" | "DE";
+  /** true = identidad por registrar por el equipo. */
+  porIdentificar?: boolean;
+  /** Foto en /public (opcional). */
+  foto?: string;
+};
+
+/** Solo roles que se desprenden del caso; las identidades se registran después. */
+export const SUJETOS: Sujeto[] = [
+  { id: "S-01", nombre: "Jonathan", tipo: "persona", rol: "Acusado", pais: "CN",
+    descripcion: "Ciudadano chino. Propietario y representante de la empresa de importación y exportación. No estuvo presente en la firma del contrato ni en el despacho aduanal. Detenido en Alemania en septiembre." },
+  { id: "S-02", nombre: "Empresa de importación y exportación", tipo: "empresa", rol: "Persona moral relacionada", porIdentificar: true,
+    descripcion: "Empresa valuada en 2 mil millones de dólares, propiedad de Jonathan y representada por él. Razón social por registrar." },
+  { id: "S-03", nombre: "Vendedor del agave", tipo: "persona", rol: "Contraparte del contrato", pais: "MX", porIdentificar: true,
+    descripcion: "Parte vendedora de las 2 toneladas de plantas jóvenes de agave azul en Arandas, Jalisco." },
+  { id: "S-04", nombre: "Firmante del contrato", tipo: "persona", rol: "Representante en la compra", pais: "MX", porIdentificar: true,
+    descripcion: "Persona que firmó el contrato de compraventa del 5 de agosto en lugar de Jonathan." },
+  { id: "S-05", nombre: "Transportista terrestre", tipo: "empresa", rol: "Traslado Arandas → Manzanillo", pais: "MX", porIdentificar: true,
+    descripcion: "Responsable del traslado del cargamento por carretera hasta el puerto de Manzanillo." },
+  { id: "S-06", nombre: "Agente aduanal", tipo: "persona", rol: "Despacho en Manzanillo", pais: "MX", porIdentificar: true,
+    descripcion: "Realizó el despacho aduanal del cargamento en Manzanillo; Jonathan no estuvo presente." },
+  { id: "S-07", nombre: "Autoridad aduanera de China", tipo: "autoridad", rol: "Inspección y detección", pais: "CN",
+    descripcion: "Marcó el cargamento como sospechoso y lo detectó durante una inspección aduanera." },
+  { id: "S-08", nombre: "Autoridades de Alemania", tipo: "autoridad", rol: "Detención", pais: "DE",
+    descripcion: "Realizaron la detención de Jonathan en septiembre." },
+  { id: "S-09", nombre: "Cargamento de agave azul", tipo: "objeto", rol: "Objeto material", pais: "MX",
+    descripcion: "2 toneladas de plantas jóvenes de agave azul adquiridas en Arandas, Jalisco. Primer intento de envío, detectado en China." },
+];
+
+export type Relacion = {
+  id: string;
+  de: string;
+  a: string;
+  etiqueta: string;
+  corroboracion: Corroboracion;
+  evidencias: string[];
+};
+
+export const RELACIONES: Relacion[] = [
+  { id: "R-01", de: "S-01", a: "S-02", etiqueta: "Propietario y representante", corroboracion: "declarado", evidencias: [] },
+  { id: "R-02", de: "S-02", a: "S-04", etiqueta: "Representación en la compra", corroboracion: "pendiente", evidencias: ["EV-001"] },
+  { id: "R-03", de: "S-04", a: "S-03", etiqueta: "Contrato · 5 ago", corroboracion: "documentado", evidencias: ["EV-001", "EV-002"] },
+  { id: "R-04", de: "S-03", a: "S-09", etiqueta: "Vende", corroboracion: "documentado", evidencias: ["EV-002"] },
+  { id: "R-05", de: "S-05", a: "S-09", etiqueta: "Traslada a Manzanillo", corroboracion: "documentado", evidencias: ["EV-003"] },
+  { id: "R-06", de: "S-06", a: "S-09", etiqueta: "Despacho y embarque", corroboracion: "declarado", evidencias: ["EV-004"] },
+  { id: "R-07", de: "S-07", a: "S-09", etiqueta: "Inspección y detección", corroboracion: "pendiente", evidencias: ["EV-005", "EV-006"] },
+  { id: "R-08", de: "S-08", a: "S-01", etiqueta: "Detención · septiembre", corroboracion: "pendiente", evidencias: ["EV-008"] },
+  { id: "R-09", de: "S-02", a: "S-05", etiqueta: "Contrata el traslado", corroboracion: "pendiente", evidencias: ["EV-003"] },
+  { id: "R-10", de: "S-02", a: "S-06", etiqueta: "Contrata el despacho", corroboracion: "pendiente", evidencias: ["EV-004"] },
+];
+
+export function sujetoPorId(id: string) {
+  return SUJETOS.find((s) => s.id === id);
+}
+
+// ─────────────────────────────── Testimonios ───────────────────────────────
+
+export type Testimonio = {
+  id: string;
+  testigo: string;
+  calidad: string;
+  resumen: string;
+  /** Puntos clave de la declaración. */
+  puntos?: string[];
+  /** Archivo en /public/testimonios (PDF, imagen, audio o video). */
+  archivo?: string;
+  acontecimientos: string[];
+  /** Sujeto que declara (id de SUJETOS), si aplica. */
+  sujeto?: string;
+  pendiente?: boolean;
+};
+
+/** Espacios para los 6 testimonios del equipo. Sustituir por los reales. */
+export const TESTIMONIOS: Testimonio[] = [1, 2, 3, 4, 5, 6].map((n) => ({
+  id: `T-0${n}`,
+  testigo: `Testimonio ${n} (por registrar)`,
+  calidad: "Testigo",
+  resumen: "",
+  acontecimientos: [],
+  pendiente: true,
+}));
+
+export const TOTAL_TESTIMONIOS = TESTIMONIOS.length;
+
+export function testimonioPorId(id: string) {
+  return TESTIMONIOS.find((t) => t.id === id);
+}
+
+// ─────────────────────────── Matriz probatoria ───────────────────────────
+
+export type Proposicion = {
+  id: string;
+  hecho: string;
+  /** Qué debe acreditar la Fiscalía. */
+  elemento: string;
+  acontecimientos: string[];
+  evidencias: string[];
+  testimonios: string[];
+};
+
+/** Proposiciones fácticas que la Fiscalía busca acreditar ante el jurado. */
+export const PROPOSICIONES: Proposicion[] = [
+  { id: "P-01", hecho: "Se adquirieron 2 toneladas de plantas jóvenes de agave azul en Arandas, Jalisco, el 5 de agosto.", elemento: "Existencia del objeto material y de la operación", acontecimientos: ["AC-01"], evidencias: ["EV-001", "EV-002"], testimonios: [] },
+  { id: "P-02", hecho: "La compra se realizó por cuenta de la empresa de Jonathan.", elemento: "Vínculo entre la operación y el acusado", acontecimientos: ["AC-01"], evidencias: ["EV-001"], testimonios: [] },
+  { id: "P-03", hecho: "El cargamento se trasladó por tierra al puerto de Manzanillo.", elemento: "Ejecución del envío (tramo terrestre)", acontecimientos: ["AC-02"], evidencias: ["EV-003"], testimonios: [] },
+  { id: "P-04", hecho: "El cargamento se despachó y embarcó por mar con destino a China.", elemento: "Ejecución del envío (exportación)", acontecimientos: ["AC-03"], evidencias: ["EV-004"], testimonios: [] },
+  { id: "P-05", hecho: "La autoridad aduanera de China detectó el cargamento tras marcarlo como sospechoso.", elemento: "Destino y resultado del envío", acontecimientos: ["AC-04"], evidencias: ["EV-005", "EV-006"], testimonios: [] },
+  { id: "P-06", hecho: "Jonathan dirigió y autorizó la operación aunque no estuvo presente en la firma ni en el despacho.", elemento: "Responsabilidad y conocimiento del acusado", acontecimientos: ["AC-01", "AC-03"], evidencias: ["EV-007"], testimonios: [] },
+  { id: "P-07", hecho: "El propósito del envío era producir tequila fuera de México.", elemento: "Finalidad de la conducta", acontecimientos: ["AC-03", "AC-04"], evidencias: ["EV-007", "EV-008"], testimonios: [] },
+];
+
+export type Solidez = "solida" | "parcial" | "por-vincular";
+
+/** Solidez calculada a partir de cuántas pruebas vinculadas ya están registradas. */
+export function solidez(p: Proposicion): { estado: Solidez; registradas: number; total: number } {
+  const ev = p.evidencias.map(evidenciaPorId).filter((e): e is Evidencia => !!e);
+  const ts = p.testimonios.map(testimonioPorId).filter((t): t is Testimonio => !!t);
+  const total = ev.length + ts.length;
+  const registradas = ev.filter((e) => !e.pendiente).length + ts.filter((t) => !t.pendiente).length;
+  const estado: Solidez = registradas === 0 ? "por-vincular" : registradas >= 2 && registradas === total ? "solida" : "parcial";
+  return { estado, registradas, total };
+}
+
 export function documentosEnCategoria(cat: CategoriaId) {
-  if (cat === "testimonios") return TOTAL_TESTIMONIOS;
+  if (cat === "testimonios") return TESTIMONIOS.length;
   return EVIDENCIAS.filter((e) => e.categoria === cat).length;
 }
 

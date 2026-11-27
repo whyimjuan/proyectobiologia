@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { ACONTECIMIENTOS, LUGARES } from "@/data/caso";
 
@@ -13,11 +13,14 @@ const VISTAS: [[number, number], number][] = [
   [LUGARES.alemania.coord, 4],
 ];
 
-export function MapaRuta({ activo, onSeleccionar }: { activo: number | null; onSeleccionar: (i: number) => void }) {
+export function MapaRuta({
+  activo, onSeleccionar, interactivo = false,
+}: { activo: number | null; onSeleccionar: (i: number) => void; interactivo?: boolean }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<Leaflet.Map | null>(null);
   const marcadores = useRef<Record<number, Leaflet.Marker>>({});
   const seleccionar = useRef(onSeleccionar);
+  const [listo, setListo] = useState(false);
   useEffect(() => {
     seleccionar.current = onSeleccionar;
   }, [onSeleccionar]);
@@ -27,7 +30,8 @@ export function MapaRuta({ activo, onSeleccionar }: { activo: number | null; onS
     (async () => {
       const L = await import("leaflet");
       if (cancelado || !contenedor.current || mapa.current) return;
-      const m = L.map(contenedor.current, { zoomControl: false, scrollWheelZoom: false, worldCopyJump: false });
+      const m = L.map(contenedor.current, { zoomControl: interactivo, scrollWheelZoom: interactivo, worldCopyJump: false });
+      if (interactivo) m.zoomControl.setPosition("bottomright");
       mapa.current = m;
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Esri, Maxar, Earthstar Geographics",
@@ -62,12 +66,15 @@ export function MapaRuta({ activo, onSeleccionar }: { activo: number | null; onS
       zona(DE, 4, "Alemania", "left");
 
       m.fitBounds([A, M, CN], { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90] });
+      setListo(true);
     })();
     return () => {
       cancelado = true;
       mapa.current?.remove();
       mapa.current = null;
     };
+    // El mapa se crea una sola vez; `interactivo` no cambia durante la vida del componente.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Mover el mapa al acontecimiento activo
@@ -79,7 +86,7 @@ export function MapaRuta({ activo, onSeleccionar }: { activo: number | null; onS
     const marcadorDe: Record<number, number> = { 0: 0, 1: 0, 2: 2, 3: 3, 4: 4 };
     Object.values(marcadores.current).forEach((mk) => mk.getElement()?.firstElementChild?.classList.remove("activo"));
     marcadores.current[marcadorDe[activo]]?.getElement()?.firstElementChild?.classList.add("activo");
-  }, [activo]);
+  }, [activo, listo]);
 
   return <div ref={contenedor} className="mapa-oscuro absolute inset-0" aria-label={`Mapa de la ruta: ${ACONTECIMIENTOS.length} acontecimientos`} />;
 }

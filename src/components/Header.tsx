@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bell, ChevronDown, Search, X, Clock, FileText, LayoutGrid } from "lucide-react";
-import { ACONTECIMIENTOS, CASO, EVIDENCIAS } from "@/data/caso";
+import { Bell, ChevronDown, Search, X, Clock, FileText, LayoutGrid, User, Mic, Scale } from "lucide-react";
+import { ACONTECIMIENTOS, CASO, EVIDENCIAS, PROPOSICIONES, SUJETOS, TESTIMONIOS } from "@/data/caso";
 import { TODAS_LAS_SECCIONES, seccionActual } from "@/lib/navegacion";
+import { normalizar } from "@/lib/texto";
 import { Emblema } from "./Emblema";
 
-type Resultado = { tipo: "Acontecimiento" | "Evidencia" | "Sección"; titulo: string; detalle: string; href: string };
-
-function normalizar(s: string) {
-  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-}
+type Resultado = {
+  tipo: "Acontecimiento" | "Evidencia" | "Persona" | "Testimonio" | "Hecho" | "Sección";
+  titulo: string; detalle: string; href: string;
+};
+const ICONO_RESULTADO = { Acontecimiento: Clock, Evidencia: FileText, Persona: User, Testimonio: Mic, Hecho: Scale, "Sección": LayoutGrid };
 
 function useClickFuera<T extends HTMLElement>(abierto: boolean, cerrar: () => void) {
   const ref = useRef<T>(null);
@@ -70,11 +71,20 @@ export function Header() {
     for (const e of EVIDENCIAS)
       if (normalizar(`${e.id} ${e.nombre} ${e.descripcion} ${e.categoria}`).includes(t))
         r.push({ tipo: "Evidencia", titulo: `${e.id} · ${e.nombre}`, detalle: e.fecha, href: `/evidencias/#${e.id}` });
+    for (const s of SUJETOS)
+      if (normalizar(`${s.id} ${s.nombre} ${s.rol} ${s.descripcion}`).includes(t))
+        r.push({ tipo: "Persona", titulo: s.nombre, detalle: s.rol, href: `/sujetos/#${s.id}` });
+    for (const x of TESTIMONIOS)
+      if (normalizar(`${x.id} ${x.testigo} ${x.resumen}`).includes(t))
+        r.push({ tipo: "Testimonio", titulo: `${x.id} · ${x.testigo}`, detalle: x.calidad, href: `/testimonios/#${x.id}` });
+    for (const p of PROPOSICIONES)
+      if (normalizar(`${p.id} ${p.hecho} ${p.elemento}`).includes(t))
+        r.push({ tipo: "Hecho", titulo: `${p.id} · ${p.hecho}`, detalle: p.elemento, href: `/matriz/#${p.id}` });
     if (normalizar(`${CASO.acusado} ${CASO.resumen}`).includes(t))
       r.push({ tipo: "Sección", titulo: `Información del caso`, detalle: `Acusado: ${CASO.acusado}`, href: "/caso/" });
     for (const s of TODAS_LAS_SECCIONES)
       if (normalizar(s.titulo).includes(t)) r.push({ tipo: "Sección", titulo: s.titulo, detalle: "Ir a la sección", href: s.href });
-    return r.slice(0, 8);
+    return r.slice(0, 10);
   }, [q]);
 
   const ir = (href: string) => {
@@ -100,7 +110,7 @@ export function Header() {
       </div>
 
       {/* Buscador global */}
-      <div ref={refBuscar} className="relative ml-auto w-[min(340px,24vw)]">
+      <div ref={refBuscar} className="relative ml-auto w-[min(380px,26vw)]">
         <label className="flex h-10 items-center gap-2 rounded-lg border border-[rgb(220_226_232/0.22)] bg-white/[0.04] px-3 text-suave focus-within:border-oro">
           <Search size={17} />
           <input
@@ -124,15 +134,18 @@ export function Header() {
             {resultados.length === 0 ? (
               <div className="px-4 py-3 text-[13px] text-suave">Sin resultados para “{q}”.</div>
             ) : (
-              resultados.map((r) => (
+              resultados.map((r) => {
+                const I = ICONO_RESULTADO[r.tipo];
+                return (
                 <button key={r.href + r.titulo} onClick={() => ir(r.href)} className="flex w-full items-start gap-3 px-4 py-2.5 text-left hover:bg-white/5">
-                  {r.tipo === "Acontecimiento" ? <Clock size={16} className="mt-0.5 text-oro2" /> : r.tipo === "Evidencia" ? <FileText size={16} className="mt-0.5 text-oro2" /> : <LayoutGrid size={16} className="mt-0.5 text-oro2" />}
-                  <span>
-                    <span className="block text-[14px]">{r.titulo}</span>
-                    <span className="block text-[12px] text-suave">{r.tipo} · {r.detalle}</span>
+                  <I size={16} className="mt-0.5 shrink-0 text-oro2" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[14px]">{r.titulo}</span>
+                    <span className="block truncate text-[12px] text-suave">{r.tipo} · {r.detalle}</span>
                   </span>
                 </button>
-              ))
+                );
+              })
             )}
           </div>
         )}

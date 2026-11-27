@@ -1,5 +1,7 @@
-import { EnPreparacion } from "@/components/EnPreparacion";
+import { MapaCompleto } from "@/components/cronologia/MapaCompleto";
+
+export const metadata = { title: "Mapa geográfico · AGAVE CASE SYSTEM" };
 
 export default function Page() {
-  return <EnPreparacion href="/mapa/" />;
+  return <MapaCompleto />;
 }

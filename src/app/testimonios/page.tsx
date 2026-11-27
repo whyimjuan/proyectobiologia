@@ -1,5 +1,7 @@
-import { EnPreparacion } from "@/components/EnPreparacion";
+import { Testimonios } from "@/components/analisis/Testimonios";
+
+export const metadata = { title: "Testimonios · AGAVE CASE SYSTEM" };
 
 export default function Page() {
-  return <EnPreparacion href="/testimonios/" />;
+  return <Testimonios />;
 }

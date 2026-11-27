@@ -1,5 +1,7 @@
-import { EnPreparacion } from "@/components/EnPreparacion";
+import { Custodia } from "@/components/evidencias/Custodia";
+
+export const metadata = { title: "Cadena de custodia · AGAVE CASE SYSTEM" };
 
 export default function Page() {
-  return <EnPreparacion href="/custodia/" />;
+  return <Custodia />;
 }

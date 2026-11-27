@@ -20,17 +20,25 @@ El sitio es una exportación estática (sin servidor ni base de datos).
 
 ## Dónde están los datos
 
-Todo el contenido del expediente está en `src/data/caso.ts` (acontecimientos, categorías y evidencias).
-Las evidencias marcadas como `pendiente: true` son espacios reservados para registrar las evidencias reales del equipo.
+Todo el contenido del expediente está en `src/data/caso.ts`: acontecimientos, categorías, evidencias, sujetos,
+relaciones, testimonios y matriz probatoria. Los elementos con `pendiente: true` son espacios reservados.
 
-## Fases
+### Registrar una evidencia
 
-1. Layout, menú lateral, encabezado y dashboard ✅
-2. Centro de evidencias y visor documental (PDF e imágenes)
-3. Cronología y mapa
-4. Sujetos, testimonios y red de relaciones
-5. Matriz probatoria y modo audiencia
-6. Revisión final
+1. Copia el archivo (PDF o imagen) a `public/evidencias/`, por ejemplo `public/evidencias/EV-001.pdf`.
+2. En `src/data/caso.ts`, en la entrada `EV-001`, cambia `nombre`, `descripcion`, `fuente`, agrega
+   `archivo: "/evidencias/EV-001.pdf"` y quita `pendiente: true`.
+3. Opcional: `sujetos: ["S-01"]` y `custodia: [{ etapa: "obtencion", fecha: "…", responsable: "…" }]`.
+
+Los testimonios funcionan igual, con archivos en `public/testimonios/`.
+
+## Secciones
+
+1. Dashboard e información del caso
+2. Centro de evidencias con visor (PDF.js e imágenes: páginas, zoom, giro, pantalla completa), documentación y cadena de custodia
+3. Cronología y mapa geográfico con recorrido animado
+4. Sujetos y entidades, testimonios y red de relaciones (React Flow)
+5. Matriz probatoria, teoría del caso y modo presentación (← → avanzar, F pantalla completa, G índice, Esc salir)
 
 ## Créditos de imágenes
 
