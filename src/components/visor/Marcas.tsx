@@ -16,12 +16,11 @@ function leerTodas(): Record<string, Marca[]> {
 export function useMarcas(clave: string) {
   const [todas, setTodas] = useState<Record<string, Marca[]>>(() => (typeof window === "undefined" ? {} : leerTodas()));
   const guardar = useCallback((nuevas: Marca[]) => {
-    setTodas((prev) => {
-      const sig = { ...prev, [clave]: nuevas };
-      if (nuevas.length === 0) delete sig[clave];
-      localStorage.setItem(CLAVE, JSON.stringify(sig));
-      return sig;
-    });
+    // Partir de lo guardado (puede haber marcas de otras páginas abiertas en otra pestaña)
+    const sig = { ...leerTodas(), [clave]: nuevas };
+    if (nuevas.length === 0) delete sig[clave];
+    localStorage.setItem(CLAVE, JSON.stringify(sig));
+    setTodas(sig);
   }, [clave]);
   return { marcas: todas[clave] ?? [], guardar };
 }
