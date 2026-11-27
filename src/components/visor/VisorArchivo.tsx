@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import {
   ChevronLeft, ChevronRight, ZoomIn, ZoomOut, RotateCw, Maximize, Download, FileQuestion, Loader2,
+  Highlighter, Underline, Eraser, Trash2,
 } from "lucide-react";
 import { tipoArchivo } from "@/data/caso";
 import { BOTON_ICONO } from "@/components/ui";
+import { CapaMarcas, useMarcas, type Herramienta } from "./Marcas";
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
 
@@ -26,10 +28,24 @@ export function VisorArchivo({ archivos, titulo }: { archivos: string[]; titulo:
   const lienzo = useRef<HTMLCanvasElement>(null);
   const pdf = useRef<PDFDocumentProxy | null>(null);
   const tarea = useRef<RenderTask | null>(null);
+  const [herramienta, setHerramienta] = useState<Herramienta>("ninguna");
+  const [area, setArea] = useState({ w: 800, h: 600 });
 
   const ruta = archivos[indice];
   const tipo = ruta ? tipoArchivo(ruta) : null;
   const escala = ZOOMS[zoom];
+  const { marcas, guardar } = useMarcas(`${ruta}#${tipo === "pdf" ? pagina : 1}`);
+  const puedeMarcar = (tipo === "pdf" || tipo === "imagen") && giro === 0;
+  const alternar = (h: Herramienta) => setHerramienta((a) => (a === h ? "ninguna" : h));
+
+  // Medir el área visible (para ajustar la imagen al 100% y que la capa de marcas coincida)
+  useEffect(() => {
+    const el = marco.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setArea({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ruta]);
 
   // Reiniciar al cambiar de archivo
   const cambiarArchivo = (i: number) => {
@@ -166,6 +182,36 @@ export function VisorArchivo({ archivos, titulo }: { archivos: string[]; titulo:
             <button className={BOTON_ICONO} onClick={() => setGiro((g) => (g + 90) % 360)} aria-label="Girar"><RotateCw size={17} /></button>
           </div>
         )}
+        {(tipo === "pdf" || tipo === "imagen") && (
+          <div className="flex items-center gap-1.5 border-l border-linea2 pl-2" role="group" aria-label="Marcar documento">
+            {([
+              ["resaltar", Highlighter, "Resaltar (arrastra sobre el texto)"],
+              ["subrayar", Underline, "Subrayar (arrastra debajo del texto)"],
+              ["borrar", Eraser, "Quitar una marca (tócala)"],
+            ] as const).map(([h, Icono, texto]) => (
+              <button
+                key={h}
+                onClick={() => alternar(h)}
+                disabled={!puedeMarcar}
+                aria-pressed={herramienta === h}
+                aria-label={texto}
+                title={puedeMarcar ? texto : "Endereza el documento para marcarlo"}
+                className={`${BOTON_ICONO} ${herramienta === h ? "!border-oro2 bg-[rgb(255_221_0/0.35)] !text-texto" : ""}`}
+              >
+                <Icono size={17} />
+              </button>
+            ))}
+            <button
+              className={BOTON_ICONO}
+              onClick={() => { if (confirm("¿Quitar todas las marcas de esta página?")) guardar([]); }}
+              disabled={marcas.length === 0}
+              aria-label="Quitar todas las marcas de esta página"
+              title="Quitar todas las marcas de esta página"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        )}
         <div className="ml-auto flex items-center gap-1.5">
           <button className={BOTON_ICONO} onClick={pantallaCompleta} aria-label="Pantalla completa"><Maximize size={17} /></button>
           <a className={BOTON_ICONO} href={ruta} download aria-label="Descargar archivo"><Download size={17} /></a>
@@ -176,20 +222,28 @@ export function VisorArchivo({ archivos, titulo }: { archivos: string[]; titulo:
       <div ref={marco} className="relative flex-1 overflow-auto p-6">
         {cargando && <div className="absolute inset-0 grid place-items-center text-suave"><Loader2 className="animate-spin" /></div>}
         {error && <div className="grid h-full place-items-center text-center text-[14px] text-oro2">{error}</div>}
-        {tipo === "pdf" && !error && <canvas ref={lienzo} className="mx-auto block bg-white shadow-[0_10px_30px_rgba(0,0,0,0.5)]" />}
+        {tipo === "pdf" && !error && (
+          <div className="relative mx-auto w-fit shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+            <canvas ref={lienzo} className="block bg-white" />
+            {giro === 0 && paginas > 0 && <CapaMarcas marcas={marcas} guardar={guardar} herramienta={herramienta} />}
+          </div>
+        )}
         {tipo === "imagen" && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={ruta}
-            alt={titulo}
-            onError={() => setError("No se encontró la imagen en /public" + ruta + ".")}
-            className="mx-auto block max-w-none origin-center shadow-[0_10px_30px_rgba(0,0,0,0.5)] transition-transform"
-            style={
-              escala === 1
-                ? { maxWidth: "100%", maxHeight: "100%", transform: `rotate(${giro}deg)` }
-                : { width: `${escala * 100}%`, transform: `rotate(${giro}deg)` }
-            }
-          />
+          <div
+            className="relative mx-auto w-fit origin-center shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform"
+            style={{ transform: `rotate(${giro}deg)`, width: escala === 1 ? undefined : `${escala * 100}%` }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ruta}
+              alt={titulo}
+              draggable={false}
+              onError={() => setError("No se encontró la imagen en /public" + ruta + ".")}
+              className="block max-w-none select-none"
+              style={escala === 1 ? { maxWidth: area.w - 48, maxHeight: area.h - 48 } : { width: "100%" }}
+            />
+            {giro === 0 && <CapaMarcas marcas={marcas} guardar={guardar} herramienta={herramienta} />}
+          </div>
         )}
         {tipo === "audio" && <audio src={ruta} controls className="mx-auto mt-16 w-full max-w-lg" />}
         {tipo === "video" && <video src={ruta} controls className="mx-auto max-h-full w-full" />}
