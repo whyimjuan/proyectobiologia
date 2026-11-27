@@ -117,7 +117,7 @@ export function VisorArchivo({ archivos, titulo }: { archivos: string[]; titulo:
 
   if (!ruta) {
     return (
-      <div className="grid h-full min-h-[380px] place-items-center rounded-lg border border-dashed border-linea bg-[rgb(9_20_34/0.5)] p-8 text-center">
+      <div className="grid h-full min-h-[380px] place-items-center rounded-lg border border-dashed border-linea bg-[rgb(255_255_255/0.5)] p-8 text-center">
         <div>
           <FileQuestion size={52} strokeWidth={1.1} className="mx-auto text-oro" />
           <div className="font-serif mt-3 text-[26px]">Archivo pendiente de cargar</div>
@@ -131,9 +131,9 @@ export function VisorArchivo({ archivos, titulo }: { archivos: string[]; titulo:
   }
 
   return (
-    <div className="flex h-full min-h-[380px] flex-col overflow-hidden rounded-lg border border-linea bg-[#0b1828]">
+    <div className="flex h-full min-h-[380px] flex-col overflow-hidden rounded-lg border border-linea bg-white">
       {/* Barra de herramientas */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-linea2 bg-[rgb(16_34_58/0.9)] px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-linea2 bg-[rgb(255_255_255/0.9)] px-3 py-2">
         {archivos.length > 1 && (
           <select
             value={indice}
@@ -161,7 +161,7 @@ export function VisorArchivo({ archivos, titulo }: { archivos: string[]; titulo:
         {(tipo === "pdf" || tipo === "imagen") && (
           <div className="flex items-center gap-1.5">
             <button className={BOTON_ICONO} onClick={() => setZoom((z) => Math.max(0, z - 1))} disabled={zoom === 0} aria-label="Alejar"><ZoomOut size={18} /></button>
-            <button onClick={() => setZoom(2)} className="font-mono w-14 text-center text-[13px] text-suave hover:text-white" title="Restablecer zoom">{Math.round(escala * 100)}%</button>
+            <button onClick={() => setZoom(2)} className="font-mono w-14 text-center text-[13px] text-suave hover:text-texto" title="Restablecer zoom">{Math.round(escala * 100)}%</button>
             <button className={BOTON_ICONO} onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} disabled={zoom === ZOOMS.length - 1} aria-label="Acercar"><ZoomIn size={18} /></button>
             <button className={BOTON_ICONO} onClick={() => setGiro((g) => (g + 90) % 360)} aria-label="Girar"><RotateCw size={17} /></button>
           </div>

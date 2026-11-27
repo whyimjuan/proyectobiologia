@@ -33,7 +33,7 @@ const POS: Record<string, { x: number; y: number }> = {
   "S-13": { x: 380, y: 860 },
 };
 
-const COLOR: Record<Corroboracion, string> = { documentado: "#6fb08c", declarado: "#a9bfd4", pendiente: "#dcc48f" };
+const COLOR: Record<Corroboracion, string> = { documentado: "#2e6b47", declarado: "#4a5a6a", pendiente: "#8a6d2b" };
 
 type DatosNodo = { sujeto: Sujeto; atenuado: boolean; elegido: boolean };
 
@@ -43,7 +43,7 @@ function NodoSujeto({ data }: NodeProps<Node<DatosNodo>>) {
   return (
     <div
       className={`flex w-[230px] items-center gap-3 rounded-xl border px-3.5 py-3 transition-opacity ${
-        data.elegido ? "border-oro2 bg-[#24456f] shadow-[0_0_0_4px_rgb(220_196_143/0.2)]" : s.id === "S-01" ? "border-oro bg-[#1e3d63]" : "border-[rgb(220_196_143/0.35)] bg-[#17324f]"
+        data.elegido ? "border-oro2 bg-[#ececea] shadow-[0_0_0_4px_rgb(17_17_17/0.2)]" : s.id === "S-01" ? "border-oro bg-[#f4f4f2]" : "border-[rgb(17_17_17/0.35)] bg-white"
       } ${data.atenuado ? "opacity-30" : ""}`}
     >
       <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-oro" />
@@ -103,7 +103,7 @@ export function RedRelaciones() {
         ))}
       </EncabezadoPagina>
 
-      <div className="panel relative h-[min(72vh,760px)] min-h-[480px] bg-[#0e1f34]">
+      <div className="panel relative h-[min(72vh,760px)] min-h-[480px] bg-white">
         <ReactFlow
           nodes={nodos}
           edges={aristas}
@@ -120,7 +120,7 @@ export function RedRelaciones() {
           <Controls position="bottom-right" showInteractive={false} />
         </ReactFlow>
 
-        <div className="absolute bottom-4 left-4 z-10 grid gap-1 rounded-md border border-linea bg-[rgb(10_22_37/0.9)] px-3.5 py-2.5 text-[12.5px]">
+        <div className="absolute bottom-4 left-4 z-10 grid gap-1 rounded-md border border-linea bg-white/95 px-3.5 py-2.5 text-[12.5px]">
           <span className="flex items-center gap-2"><span className="w-6 border-t-2" style={{ borderColor: COLOR.documentado }} /> Documentada</span>
           <span className="flex items-center gap-2"><span className="w-6 border-t-2 border-dashed" style={{ borderColor: COLOR.declarado }} /> Declarada</span>
           <span className="flex items-center gap-2"><span className="w-6 border-t-2 border-dotted" style={{ borderColor: COLOR.pendiente }} /> Pendiente de corroborar</span>
@@ -128,11 +128,11 @@ export function RedRelaciones() {
         </div>
 
         {elegido && (
-          <div className="aparecer absolute top-4 right-4 z-10 w-[330px] rounded-xl border border-linea bg-[#16304f] p-5 shadow-2xl">
-            <button onClick={() => setHash("")} className="absolute top-4 right-4 text-suave hover:text-white" aria-label="Cerrar"><X size={18} /></button>
+          <div className="aparecer absolute top-4 right-4 z-10 w-[330px] rounded-xl border border-linea bg-white p-5 shadow-2xl">
+            <button onClick={() => setHash("")} className="absolute top-4 right-4 text-suave hover:text-texto" aria-label="Cerrar"><X size={18} /></button>
             <div className="font-mono text-[12px] text-oro2">{elegido.id} · {elegido.rol.toUpperCase()}</div>
             <div className="font-plex mt-1 pr-6 text-[18px] font-medium">{elegido.nombre}</div>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-[#dce3ea]">{elegido.descripcion}</p>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-texto">{elegido.descripcion}</p>
             <div className="mt-3 grid gap-1.5">
               {relElegido.map((r) => {
                 const c = ETIQUETA_CORROBORACION[r.corroboracion];

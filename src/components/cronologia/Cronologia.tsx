@@ -42,7 +42,7 @@ export function Cronologia() {
         prueban con el testimonio de la inspectora o de la contadora.
       </p>
 
-      <ol className="relative ml-[22px] border-l-2 border-[rgb(220_196_143/0.35)]">
+      <ol className="relative ml-[22px] border-l-2 border-[rgb(17_17_17/0.35)]">
         {lista.map((a) => {
           const i = ACONTECIMIENTOS.indexOf(a);
           const I = ICONO_ACONTECIMIENTO[a.icono];
@@ -51,7 +51,7 @@ export function Cronologia() {
           const props = PROPOSICIONES.filter((p) => p.acontecimientos.includes(a.id));
           return (
             <li key={a.id} id={a.id} className="relative pb-8 pl-10 last:pb-0">
-              <span className={`absolute top-1 -left-[23px] grid h-11 w-11 place-items-center rounded-full border-2 bg-panel ${marcado ? "border-oro2 shadow-[0_0_0_6px_rgb(220_196_143/0.18)]" : "border-oro"}`}>
+              <span className={`absolute top-1 -left-[23px] grid h-11 w-11 place-items-center rounded-full border-2 bg-panel ${marcado ? "border-oro2 shadow-[0_0_0_6px_rgb(17_17_17/0.18)]" : "border-oro"}`}>
                 <I size={19} className="text-oro2" />
               </span>
               <article
@@ -68,7 +68,7 @@ export function Cronologia() {
                   {a.bandera && <Bandera pais={a.bandera} />}{a.titulo}
                 </h2>
                 <div className="mt-1 flex items-center gap-1.5 text-[14px] text-suave"><MapPin size={15} /> {a.lugar}</div>
-                <p className="mt-3 max-w-4xl text-[15.5px] leading-relaxed text-[#dce3ea]">{a.descripcion}</p>
+                <p className="mt-3 max-w-4xl text-[15.5px] leading-relaxed text-texto">{a.descripcion}</p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-semibold tracking-[0.12em] text-suave">PRUEBAS:</span>

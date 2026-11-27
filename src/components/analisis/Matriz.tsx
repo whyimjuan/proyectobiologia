@@ -63,11 +63,11 @@ export function Matriz() {
               const sol = SOLIDEZ[s.estado];
               const marcado = hash === p.id;
               return (
-                <tr key={p.id} id={p.id} onClick={() => setHash(p.id)} className={`cursor-pointer align-top ${marcado ? "[&>td]:border-oro2 [&>td]:bg-[rgb(182_154_101/0.1)]" : "[&>td]:bg-panel"}`}>
+                <tr key={p.id} id={p.id} onClick={() => setHash(p.id)} className={`cursor-pointer align-top ${marcado ? "[&>td]:border-oro2 [&>td]:bg-[rgb(17_17_17/0.1)]" : "[&>td]:bg-panel"}`}>
                   <td className="rounded-l-lg border-y border-l border-linea px-4 py-4">
                     <div className="font-mono text-[12.5px] text-oro2">{p.id} · {p.fundamento.toUpperCase()}</div>
                     <div className="font-plex mt-1 text-[18px] font-medium">{p.cargo}</div>
-                    <div className="mt-1 max-w-xl text-[14.5px] leading-snug text-[#dce3ea]">{p.hecho}</div>
+                    <div className="mt-1 max-w-xl text-[14.5px] leading-snug text-texto">{p.hecho}</div>
                   </td>
                   <td className="border-y border-linea py-4 pr-3">
                     <div className="flex flex-wrap gap-1">

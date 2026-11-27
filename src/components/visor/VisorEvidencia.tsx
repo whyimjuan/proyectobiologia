@@ -8,6 +8,7 @@ import {
 } from "@/data/caso";
 import { ESTADO_EVIDENCIA, Etiqueta } from "@/components/ui";
 import { VisorArchivo } from "./VisorArchivo";
+import { LogoFGR } from "@/components/LogoFGR";
 
 /** Ventana completa para examinar una evidencia: documento + metadatos + vínculos. */
 export function VisorEvidencia({
@@ -48,10 +49,9 @@ export function VisorEvidencia({
   ];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Evidencia ${evidencia.id}`} className={`fixed inset-0 z-[2000] flex flex-col ${sala ? "hoja !bg-[#e4e4e0]" : "bg-[rgb(6_14_25/0.94)] backdrop-blur-sm"}`}>
+    <div role="dialog" aria-modal="true" aria-label={`Evidencia ${evidencia.id}`} className={`fixed inset-0 z-[2000] flex flex-col ${sala ? "hoja !bg-[#e4e4e0]" : "bg-[rgb(255_255_255/0.94)] backdrop-blur-sm"}`}>
       <div className={`flex items-center gap-3 px-6 py-3 ${sala ? "border-b-2 border-[#111] bg-white" : "border-b border-linea"}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {sala ? <img src="/img/logo-fgr.png" alt="Fiscalía General de la República" className="h-10 w-auto" /> : <FileText className="text-oro" size={22} />}
+        {sala ? <LogoFGR alto={44} /> : <FileText className="text-oro" size={22} />}
         <div className="min-w-0">
           <div className={sala ? "text-[13px] font-bold tracking-[0.08em]" : "font-mono text-[12px] tracking-[0.1em] text-oro2"}>
             {sala ? `SE EXHIBE AL TRIBUNAL${evidencia.presenta ? ` · LA INCORPORA: ${evidencia.presenta.toUpperCase()}` : ""}` : `EVIDENCIA ${i + 1} DE ${lista.length}`}
@@ -66,7 +66,7 @@ export function VisorEvidencia({
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => anterior && cambiar(anterior.id)} disabled={!anterior} className="inline-flex items-center gap-1 rounded-md border border-linea2 px-3 py-1.5 text-[13px] text-suave hover:border-oro hover:text-oro2 disabled:opacity-35"><ChevronLeft size={16} /> Anterior</button>
           <button onClick={() => siguiente && cambiar(siguiente.id)} disabled={!siguiente} className="inline-flex items-center gap-1 rounded-md border border-linea2 px-3 py-1.5 text-[13px] text-suave hover:border-oro hover:text-oro2 disabled:opacity-35">Siguiente <ChevronRight size={16} /></button>
-          <button onClick={cerrar} className="ml-2 grid h-9 w-9 place-items-center rounded-md border border-linea2 text-suave hover:border-oro hover:text-white" aria-label="Cerrar visor"><X size={19} /></button>
+          <button onClick={cerrar} className="ml-2 grid h-9 w-9 place-items-center rounded-md border border-linea2 text-suave hover:border-oro hover:text-texto" aria-label="Cerrar visor"><X size={19} /></button>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export function VisorEvidencia({
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-[14px] leading-relaxed text-[#dce3ea]">{evidencia.descripcion || "Descripción por registrar."}</p>
+          <p className="mt-3 text-[14px] leading-relaxed text-texto">{evidencia.descripcion || "Descripción por registrar."}</p>
 
           <h3 className="titulo-seccion mt-6 flex items-center gap-2 border-t border-oro pt-3"><Clock size={15} /> Acontecimientos</h3>
           <div className="mt-2 grid gap-1.5">
@@ -116,7 +116,7 @@ export function VisorEvidencia({
             </>
           )}
 
-          <Link href={`/custodia/#${evidencia.id}`} className="mt-6 flex items-center gap-2 rounded-md border border-oro px-3 py-2 text-[13.5px] text-oro2 hover:bg-[rgb(182_154_101/0.12)]">
+          <Link href={`/custodia/#${evidencia.id}`} className="mt-6 flex items-center gap-2 rounded-md border border-oro px-3 py-2 text-[13.5px] text-oro2 hover:bg-[rgb(17_17_17/0.12)]">
             <ShieldCheck size={16} /> Ver cadena de custodia
           </Link>
         </aside>}

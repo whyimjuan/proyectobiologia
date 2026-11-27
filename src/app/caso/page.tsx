@@ -23,14 +23,14 @@ export default function Page() {
       <header>
         <span className="font-mono text-[13px] tracking-[0.08em] text-oro2">EXPEDIENTE {CASO.expediente}</span>
         <h1 className="font-serif mt-1 text-[50px] leading-tight font-medium">{CASO.nombre}</h1>
-        <p className="font-serif text-[22px] text-[#dfe6ec] italic">{CASO.subtitulo}</p>
+        <p className="font-serif text-[22px] text-texto italic">{CASO.subtitulo}</p>
       </header>
 
       <div className="grid gap-8 xl:grid-cols-[1.1fr_1fr]">
         <section className="seccion">
           <h2 className="titulo-seccion py-3">Resumen del expediente</h2>
-          <p className="text-[16px] leading-relaxed text-[#dce3ea]">{CASO.resumen}</p>
-          <p className="font-serif mt-4 border-l-2 border-oro pl-4 text-[20px] leading-snug text-[#eef1f4] italic">“{CASO.teoria}”</p>
+          <p className="text-[16px] leading-relaxed text-texto">{CASO.resumen}</p>
+          <p className="font-serif mt-4 border-l-2 border-oro pl-4 text-[20px] leading-snug text-texto italic">“{CASO.teoria}”</p>
           <p className="mt-4 text-[13px] text-suave">Teoría del caso de la Fiscalía. Las afirmaciones son materia de prueba ante el jurado.</p>
         </section>
         <section className="seccion">

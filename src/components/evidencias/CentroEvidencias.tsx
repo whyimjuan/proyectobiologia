@@ -18,7 +18,7 @@ function Miniatura({ e }: { e: Evidencia }) {
     return <img src={a} alt="" className="h-full w-full object-cover" />;
   const Icono = t === "pdf" ? FileText : t === "video" ? Film : t === "audio" ? Music : a ? ImageIcon : FileQuestion;
   return (
-    <div className="grid h-full w-full place-items-center bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.025)_0_10px,transparent_10px_20px)]">
+    <div className="grid h-full w-full place-items-center bg-[repeating-linear-gradient(135deg,rgb(0_0_0/0.035)_0_10px,transparent_10px_20px)]">
       <div className="text-center">
         <Icono size={38} strokeWidth={1.2} className="mx-auto text-oro" />
         <div className="mt-1.5 text-[11px] tracking-[0.12em] text-suave">{t ? t.toUpperCase() : "PENDIENTE DE CARGAR"}</div>
@@ -70,7 +70,7 @@ export function CentroEvidencias() {
           ))}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label className="flex h-10 w-[min(380px,100%)] items-center gap-2 rounded-lg border border-linea2 bg-white/[0.04] px-3 text-suave focus-within:border-oro">
+          <label className="flex h-10 w-[min(380px,100%)] items-center gap-2 rounded-lg border border-linea2 bg-black/[0.04] px-3 text-suave focus-within:border-oro">
             <Search size={17} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar por ID, nombre, fuente…" className="w-full bg-transparent text-[14px] text-texto outline-none" aria-label="Filtrar evidencias" />
           </label>
@@ -82,8 +82,8 @@ export function CentroEvidencias() {
           </select>
           <span className="text-[13px] text-suave">{lista.length} resultado{lista.length !== 1 && "s"}</span>
           <div className="ml-auto flex overflow-hidden rounded-md border border-linea2">
-            <button onClick={() => setVista("tarjetas")} aria-pressed={vista === "tarjetas"} className={`grid h-9 w-10 place-items-center ${vista === "tarjetas" ? "bg-[rgb(182_154_101/0.18)] text-oro2" : "text-suave"}`} aria-label="Vista en tarjetas"><LayoutGrid size={17} /></button>
-            <button onClick={() => setVista("lista")} aria-pressed={vista === "lista"} className={`grid h-9 w-10 place-items-center ${vista === "lista" ? "bg-[rgb(182_154_101/0.18)] text-oro2" : "text-suave"}`} aria-label="Vista en lista"><List size={17} /></button>
+            <button onClick={() => setVista("tarjetas")} aria-pressed={vista === "tarjetas"} className={`grid h-9 w-10 place-items-center ${vista === "tarjetas" ? "bg-[rgb(17_17_17/0.18)] text-oro2" : "text-suave"}`} aria-label="Vista en tarjetas"><LayoutGrid size={17} /></button>
+            <button onClick={() => setVista("lista")} aria-pressed={vista === "lista"} className={`grid h-9 w-10 place-items-center ${vista === "lista" ? "bg-[rgb(17_17_17/0.18)] text-oro2" : "text-suave"}`} aria-label="Vista en lista"><List size={17} /></button>
           </div>
         </div>
       </section>
@@ -97,7 +97,7 @@ export function CentroEvidencias() {
             const est = ESTADO_EVIDENCIA[e.estado];
             return (
               <button key={e.id} id={e.id} onClick={() => setHash(e.id)} className="panel group text-left transition-transform hover:-translate-y-0.5 hover:border-oro">
-                <div className="h-40 overflow-hidden border-b border-linea2 bg-[#0e1f34]"><Miniatura e={e} /></div>
+                <div className="h-40 overflow-hidden border-b border-linea2 bg-white"><Miniatura e={e} /></div>
                 <div className="p-4">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[13px] text-oro2">{e.id}</span>
@@ -122,7 +122,7 @@ export function CentroEvidencias() {
             {lista.map((e) => {
               const est = ESTADO_EVIDENCIA[e.estado];
               return (
-                <tr key={e.id} id={e.id} onClick={() => setHash(e.id)} className="cursor-pointer border-t border-linea2 hover:bg-white/[0.03]">
+                <tr key={e.id} id={e.id} onClick={() => setHash(e.id)} className="cursor-pointer border-t border-linea2 hover:bg-black/[0.03]">
                   <td className="font-mono py-3 pr-4 text-oro2">{e.id}</td>
                   <td className="pr-4 font-medium">{e.nombre}</td>
                   <td className="pr-4 text-suave">{CATEGORIAS.find((c) => c.id === e.categoria)?.nombre}</td>

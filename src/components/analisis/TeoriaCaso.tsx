@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldAlert, Gavel, BookOpen, ListChecks, MessageSquareWarning, Quote } from "lucide-react";
+import { ShieldAlert, Gavel, BookOpen, ListChecks, MessageSquareWarning } from "lucide-react";
 import { ACONTECIMIENTOS_CLAVE, CASO, DATOS_CLAVE, OBJECIONES, PROPOSICIONES } from "@/data/caso";
 import { EncabezadoPagina } from "@/components/ui";
 
@@ -16,9 +16,8 @@ export function TeoriaCaso() {
     <div className="grid gap-8 pb-4">
       <EncabezadoPagina etiqueta={`ANÁLISIS · ${CASO.causa.toUpperCase()}`} titulo="Teoría del caso" subtitulo={CASO.partes} />
 
-      <blockquote className="panel relative px-10 py-8">
-        <Quote size={34} className="absolute top-6 left-4 text-oro" />
-        <p className="font-serif text-[clamp(24px,2.2vw,34px)] leading-snug text-[#f6f2e9] italic">{CASO.teoria}</p>
+      <blockquote className="panel relative border-l-4 !border-l-oro px-10 py-8">
+        <p className="font-serif text-[clamp(24px,2.2vw,34px)] leading-snug text-texto italic">{CASO.teoria}</p>
       </blockquote>
 
       <nav className="flex flex-wrap gap-2" aria-label="Apartados">
@@ -29,7 +28,7 @@ export function TeoriaCaso() {
 
       <section id="factica" className="seccion scroll-mt-24">
         <h2 className="titulo-seccion py-3">1 · Los hechos</h2>
-        <p className="max-w-5xl text-[17px] leading-relaxed text-[#e6ebf0]">{CASO.resumen}</p>
+        <p className="max-w-5xl text-[17px] leading-relaxed text-texto">{CASO.resumen}</p>
         <ol className="mt-5 grid gap-2 md:grid-cols-4 2xl:grid-cols-7">
           {ACONTECIMIENTOS_CLAVE.map((a, i) => (
             <li key={a.id}>
@@ -56,7 +55,7 @@ export function TeoriaCaso() {
             <Link key={p.id} href={`/matriz/#${p.id}`} className="panel block p-5 hover:border-oro">
               <div className="font-mono text-[12px] text-oro2">{p.id} · {p.fundamento.toUpperCase()}</div>
               <div className="font-plex mt-1 text-[18px] font-medium">{p.cargo}</div>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#dce3ea]">{p.hecho}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-texto">{p.hecho}</p>
             </Link>
           ))}
         </div>
@@ -67,7 +66,7 @@ export function TeoriaCaso() {
           3 · Pruebas
           <Link href="/matriz/" className="font-sans ml-auto text-[13px] tracking-normal normal-case text-oro2 underline underline-offset-4">Abrir matriz probatoria →</Link>
         </h2>
-        <p className="max-w-4xl text-[15px] leading-relaxed text-[#dce3ea]">
+        <p className="max-w-4xl text-[15px] leading-relaxed text-texto">
           Dos testigos que vivieron los hechos: la <Link href="/testimonios/#T-01" className="text-oro2 underline underline-offset-2">inspectora Silvana Madrigal</Link>{" "}
           (intento de soborno y amenaza) y la <Link href="/testimonios/#T-02" className="text-oro2 underline underline-offset-2">contadora Alejandra Ríos</Link>{" "}
           (el pago del certificado falso). Las demás pruebas se presentan como prueba documental.
@@ -88,10 +87,10 @@ export function TeoriaCaso() {
         <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-4">
           {OBJECIONES.map((o) => (
             <div key={o.defensa} className="panel p-5">
-              <div className="text-[12px] font-semibold tracking-[0.12em] text-[#e3a597]">LA DEFENSA DIRÁ</div>
+              <div className="text-[12px] font-semibold tracking-[0.12em] text-[#a3271b]">LA DEFENSA DIRÁ</div>
               <p className="mt-1 text-[15px] italic">“{o.defensa}”</p>
               <div className="mt-4 text-[12px] font-semibold tracking-[0.12em] text-oro2">NOSOTROS RESPONDEMOS</div>
-              <p className="mt-1 text-[14.5px] leading-relaxed text-[#dce3ea]">{o.respuesta}</p>
+              <p className="mt-1 text-[14.5px] leading-relaxed text-texto">{o.respuesta}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {o.pruebas.map((h) => <Link key={h} href={`/evidencias/#${h}`} className="font-mono rounded border border-linea2 px-2 py-0.5 text-[12px] text-oro2 hover:border-oro">{h}</Link>)}
               </div>

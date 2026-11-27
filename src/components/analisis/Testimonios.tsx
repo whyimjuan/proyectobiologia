@@ -31,7 +31,7 @@ export function Testimonios() {
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <nav className="seccion grid content-start gap-1.5 pt-3" aria-label="Testimonios">
           {TESTIMONIOS.map((t, i) => (
-            <button key={t.id} id={`t-${t.id}`} onClick={() => setHash(t.id)} className={`flex items-center gap-3 rounded-md border px-3 py-3 text-left ${t.id === sel.id ? "border-oro bg-[rgb(182_154_101/0.12)]" : "border-linea2 hover:border-linea"}`}>
+            <button key={t.id} id={`t-${t.id}`} onClick={() => setHash(t.id)} className={`flex items-center gap-3 rounded-md border px-3 py-3 text-left ${t.id === sel.id ? "border-oro bg-[rgb(17_17_17/0.12)]" : "border-linea2 hover:border-linea"}`}>
               <Mic size={18} className="shrink-0 text-oro" />
               <span className="min-w-0 flex-1">
                 <span className="font-mono block text-[12px] text-oro2">{t.id} · {i === 0 ? "DECLARA PRIMERO" : "DECLARA AL FINAL"}</span>
@@ -59,14 +59,14 @@ export function Testimonios() {
 
           <div className="relative mt-5 pl-8">
             <Quote size={22} className="absolute top-0 left-0 text-oro" />
-            <p className="font-serif text-[22px] leading-relaxed text-[#e6ebf0] italic">{sel.resumen}</p>
+            <p className="font-serif text-[22px] leading-relaxed text-texto italic">{sel.resumen}</p>
           </div>
 
           <div className="mt-6 grid gap-6 2xl:grid-cols-[1.2fr_1fr]">
             <div>
               <h3 className="titulo-seccion border-t border-oro pt-3">Lo que declara</h3>
               <ul className="mt-3 grid gap-2.5">
-                {(sel.puntos ?? []).map((p) => <li key={p} className="border-l-2 border-oro pl-3 text-[15px] leading-relaxed text-[#dce3ea]">{p}</li>)}
+                {(sel.puntos ?? []).map((p) => <li key={p} className="border-l-2 border-oro pl-3 text-[15px] leading-relaxed text-texto">{p}</li>)}
               </ul>
             </div>
             <div>
@@ -101,7 +101,7 @@ export function Testimonios() {
               </div>
             </div>
           </div>
-          <div className="mt-6"><Etiqueta clase="border-linea2 bg-white/[0.04] text-suave">SIN ACUERDO CON LA FISCALÍA</Etiqueta></div>
+          <div className="mt-6"><Etiqueta clase="border-linea2 bg-black/[0.04] text-suave">SIN ACUERDO CON LA FISCALÍA</Etiqueta></div>
         </section>
       </div>
 

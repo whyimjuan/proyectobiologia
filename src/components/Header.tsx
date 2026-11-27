@@ -7,7 +7,6 @@ import { Bell, ChevronDown, Search, X, Clock, FileText, LayoutGrid, User, Mic, S
 import { ACONTECIMIENTOS, CASO, EVIDENCIAS, PROPOSICIONES, SUJETOS, TESTIMONIOS } from "@/data/caso";
 import { TODAS_LAS_SECCIONES, seccionActual } from "@/lib/navegacion";
 import { normalizar } from "@/lib/texto";
-import { Emblema } from "./Emblema";
 
 type Resultado = {
   tipo: "Acontecimiento" | "Evidencia" | "Persona" | "Testimonio" | "Cargo" | "Sección";
@@ -94,9 +93,8 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-[1200] flex h-[78px] shrink-0 items-center gap-5 border-b border-linea bg-[rgb(16_34_58/0.92)] px-6 backdrop-blur">
+    <header className="sticky top-0 z-[1200] flex h-[78px] shrink-0 items-center gap-5 border-b border-linea bg-[rgb(255_255_255/0.92)] px-6 backdrop-blur">
       <div className="flex min-w-0 items-center gap-4 border-l-2 border-oro pl-4">
-        <Emblema size={40} className="shrink-0" />
         <div className="min-w-0">
           <div className="font-plex truncate text-[16px] font-medium tracking-[0.04em]">
             {CASO.institucion.toUpperCase()}
@@ -111,7 +109,7 @@ export function Header() {
 
       {/* Buscador global */}
       <div ref={refBuscar} className="relative ml-auto w-[min(380px,26vw)]">
-        <label className="flex h-10 items-center gap-2 rounded-lg border border-[rgb(220_226_232/0.22)] bg-white/[0.04] px-3 text-suave focus-within:border-oro">
+        <label className="flex h-10 items-center gap-2 rounded-lg border border-[rgb(17_17_17/0.22)] bg-black/[0.04] px-3 text-suave focus-within:border-oro">
           <Search size={17} />
           <input
             ref={inputRef}
@@ -130,7 +128,7 @@ export function Header() {
           )}
         </label>
         {buscando && q.trim() && (
-          <div className="aparecer absolute right-0 left-0 mt-2 overflow-hidden rounded-lg border border-linea bg-[#132a46] shadow-2xl">
+          <div className="aparecer absolute right-0 left-0 mt-2 overflow-hidden rounded-lg border border-linea bg-white shadow-2xl">
             {resultados.length === 0 ? (
               <div className="px-4 py-3 text-[13px] text-suave">Sin resultados para “{q}”.</div>
             ) : (
@@ -151,18 +149,14 @@ export function Header() {
         )}
       </div>
 
-      <span className="hidden rounded border border-linea px-2.5 py-1 text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-oro2 lg:inline">
-        SIMULACIÓN ACADÉMICA
-      </span>
-
       {/* Avisos */}
       <div ref={refAvisos} className="relative">
-        <button onClick={() => setAvisos((v) => !v)} className="relative text-[#d3dbe3] hover:text-white" aria-label="Últimos avisos">
+        <button onClick={() => setAvisos((v) => !v)} className="relative text-texto hover:text-texto" aria-label="Últimos avisos">
           <Bell size={22} />
           <span className="absolute -top-1.5 -right-2 grid h-4 w-4 place-items-center rounded-full bg-[#b5473a] text-[10px] font-semibold text-white">2</span>
         </button>
         {avisos && (
-          <div className="aparecer absolute right-0 mt-3 w-80 rounded-lg border border-linea bg-[#132a46] p-2 shadow-2xl">
+          <div className="aparecer absolute right-0 mt-3 w-80 rounded-lg border border-linea bg-white p-2 shadow-2xl">
             <div className="px-3 py-2 text-[11px] font-semibold tracking-[0.12em] text-suave">ÚLTIMOS AVISOS</div>
             {ACONTECIMIENTOS.slice(-2).reverse().map((a) => (
               <Link key={a.id} href={`/cronologia/#${a.id}`} onClick={() => setAvisos(false)} className="block rounded-md px-3 py-2 hover:bg-white/5">
@@ -176,12 +170,12 @@ export function Header() {
 
       {/* Perfil de demostración */}
       <div ref={refPerfil} className="relative">
-        <button onClick={() => setPerfil((v) => !v)} className="flex items-center gap-1.5 text-suave hover:text-white" aria-label="Perfil de usuario">
-          <span className="grid h-10 w-10 place-items-center rounded-full border border-[rgb(220_226_232/0.35)] font-medium text-white">FD</span>
+        <button onClick={() => setPerfil((v) => !v)} className="flex items-center gap-1.5 text-suave hover:text-texto" aria-label="Perfil de usuario">
+          <span className="grid h-10 w-10 place-items-center rounded-full border border-[rgb(17_17_17/0.35)] font-medium text-texto">FD</span>
           <ChevronDown size={16} />
         </button>
         {perfil && (
-          <div className="aparecer absolute right-0 mt-3 w-64 rounded-lg border border-linea bg-[#132a46] p-2 shadow-2xl">
+          <div className="aparecer absolute right-0 mt-3 w-64 rounded-lg border border-linea bg-white p-2 shadow-2xl">
             <div className="px-3 py-2">
               <div className="text-[14px] font-medium">Fiscal de demostración</div>
               <div className="text-[12px] text-suave">Equipo de la Fiscalía · Usuario de demostración</div>

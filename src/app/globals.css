@@ -1,29 +1,28 @@
 @import "tailwindcss";
 
 /*
- * AGAVE CASE SYSTEM · Tema "3H Editorial con fotografía", ajustado para proyector:
- * fondo un poco más claro, texto secundario más brillante y tamaños mínimos mayores.
+ * AGAVE CASE SYSTEM · Estilo de expediente oficial: papel claro, texto negro, letra Times en títulos.
  */
 @theme {
-  --color-tinta: #10223a;      /* fondo general */
-  --color-panel: #152d4a;      /* paneles */
-  --color-panel2: #1b3757;
-  --color-navy: #142b45;
-  --color-navy2: #263f59;
-  --color-acero: #526b82;
-  --color-oro: #b69a65;
-  --color-oro2: #dcc48f;       /* dorado claro para texto sobre oscuro */
-  --color-texto: #eef2f6;
-  --color-suave: #b9c6d3;      /* texto secundario (más claro que en pantalla normal) */
-  --color-linea: rgb(220 196 143 / 0.32);
-  --color-linea2: rgb(230 236 242 / 0.14);
-  --color-ok: #6fb08c;
+  --color-tinta: #f2f2f0;      /* fondo general (papel) */
+  --color-panel: #ffffff;      /* paneles */
+  --color-panel2: #ffffff;
+  --color-navy: #ececea;
+  --color-navy2: #dededa;
+  --color-acero: #8a8a86;
+  --color-oro: #222222;        /* líneas y bordes de acento */
+  --color-oro2: #6b1d2e;       /* guinda institucional para claves y enlaces */
+  --color-texto: #161616;
+  --color-suave: #555555;      /* texto secundario */
+  --color-linea: rgb(17 17 17 / 0.35);
+  --color-linea2: rgb(17 17 17 / 0.13);
+  --color-ok: #2e6b47;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-plex: var(--font-plex-sans), system-ui, sans-serif;
+  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-plex: Arial, "Helvetica Neue", Helvetica, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --font-cinzel: var(--font-cinzel-f), serif;
-  --font-serif: var(--font-cormorant), serif;
+  --font-cinzel: "Times New Roman", Times, Georgia, serif;
+  --font-serif: "Times New Roman", Times, Georgia, serif;
 }
 
 html {
@@ -42,9 +41,9 @@ body {
 
 /* Panel estándar */
 .panel {
-  background: linear-gradient(180deg, var(--color-panel2), var(--color-panel));
+  background: var(--color-panel);
   border: 1px solid var(--color-linea);
-  border-radius: 10px;
+  border-radius: 2px;
   position: relative;
   overflow: hidden;
   min-width: 0;
@@ -60,8 +59,9 @@ body {
   font-family: var(--font-cinzel);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-size: 0.95rem;
-  color: #f1ebdd;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111;
 }
 
 /* Carpetas digitales */
@@ -75,36 +75,36 @@ body {
 .carpeta:hover { transform: translateY(-3px); }
 .carpeta .pestana {
   position: absolute; top: -11px; left: 0; width: 70px; height: 15px;
-  background: #22406a; border: 1px solid var(--color-linea); border-bottom: 0;
+  background: #e6e3da; border: 1px solid var(--color-linea); border-bottom: 0;
   border-radius: 6px 10px 0 0;
 }
 .carpeta .cuerpo {
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, #24456f, #1a365a);
+  background: #f1eee6;
   border: 1px solid var(--color-linea);
   border-radius: 2px 8px 8px 8px;
 }
 .carpeta:hover .cuerpo { border-color: var(--color-oro); }
 
 /* Leaflet en tema oscuro */
-.mapa-oscuro .leaflet-tile-pane { filter: brightness(0.72) saturate(0.6) contrast(1.1) hue-rotate(-8deg); }
-.leaflet-container { font-family: var(--font-sans); background: #0b1828; }
-.leaflet-control-attribution { background: rgb(12 26 43 / 0.75) !important; color: #8d9cab !important; font-size: 10px; }
-.leaflet-control-attribution a { color: #b9c6d3 !important; }
+.mapa-oscuro .leaflet-tile-pane { filter: contrast(1.05); }
+.leaflet-container { font-family: var(--font-sans); background: #fff; }
+.leaflet-control-attribution { background: rgb(255 255 255 / 0.8) !important; color: #555 !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #333 !important; }
 .etiqueta-mapa {
-  background: rgb(10 22 37 / 0.9); border: 1px solid var(--color-linea); color: #f0f3f6;
+  background: #fff; border: 1px solid #222; color: #111;
   font: 600 13px var(--font-sans); border-radius: 6px; padding: 5px 10px; box-shadow: none; line-height: 1.25;
 }
 .etiqueta-mapa small { display: block; font-size: 11px; color: var(--color-oro2); font-weight: 400; }
 .leaflet-tooltip.etiqueta-mapa::before { display: none; }
 .punto-mapa {
   width: 16px; height: 16px; border-radius: 50%; background: var(--color-oro2);
-  border: 2px solid #fff; box-shadow: 0 0 0 4px rgb(220 196 143 / 0.25);
+  border: 2px solid #fff; box-shadow: 0 0 0 3px rgb(107 29 46 / 0.25);
 }
 .punto-mapa.activo { animation: pulso 1.6s ease-out infinite; }
 @keyframes pulso {
-  0% { box-shadow: 0 0 0 0 rgb(220 196 143 / 0.7); }
-  100% { box-shadow: 0 0 0 16px rgb(220 196 143 / 0); }
+  0% { box-shadow: 0 0 0 0 rgb(107 29 46 / 0.6); }
+  100% { box-shadow: 0 0 0 16px rgb(107 29 46 / 0); }
 }
 .ruta-animada { stroke-dasharray: 8 8; animation: ruta 1s linear infinite; }
 @keyframes ruta { to { stroke-dashoffset: -32; } }
@@ -125,6 +125,6 @@ body {
 .hoja .tabla-oficial { width: 100%; border-collapse: collapse; }
 .hoja .tabla-oficial th, .hoja .tabla-oficial td { border: 1px solid #222; padding: 0.55em 0.8em; text-align: left; vertical-align: top; }
 .hoja .tabla-oficial th { background: #e9e9e9; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.82em; }
-.hoja .mapa-oscuro .leaflet-tile-pane { filter: grayscale(1) contrast(1.05) brightness(1.05); }
+
 .hoja .leaflet-container { background: #fff; font-family: inherit; }
 .hoja .etiqueta-mapa { background: #fff; border-color: #222; color: #111; font-family: inherit; }

@@ -34,7 +34,7 @@ export function Custodia() {
               const n = ETAPAS_CUSTODIA.filter((et) => (e.custodia ?? []).some((r) => r.etapa === et.id)).length;
               const activo = e.id === sel.id;
               return (
-                <button key={e.id} id={`c-${e.id}`} onClick={() => setHash(e.id)} className={`flex items-center gap-3 rounded-md border px-3 py-2.5 text-left ${activo ? "border-oro bg-[rgb(182_154_101/0.12)]" : "border-linea2 hover:border-linea"}`}>
+                <button key={e.id} id={`c-${e.id}`} onClick={() => setHash(e.id)} className={`flex items-center gap-3 rounded-md border px-3 py-2.5 text-left ${activo ? "border-oro bg-[rgb(17_17_17/0.12)]" : "border-linea2 hover:border-linea"}`}>
                   <span className="font-mono text-[13px] text-oro2">{e.id}</span>
                   <span className="min-w-0 flex-1 truncate text-[13.5px]">{e.nombre}</span>
                   <span className="font-mono text-[12px] text-suave">{n}/{ETAPAS_CUSTODIA.length}</span>
@@ -52,7 +52,7 @@ export function Custodia() {
               <h2 className="font-serif text-[30px] leading-tight">{sel.nombre}</h2>
             </div>
             <div className="ml-auto flex items-center gap-3">
-              <Etiqueta clase={completas === ETAPAS_CUSTODIA.length ? "border-[rgb(111_176_140/0.5)] bg-[rgb(111_176_140/0.14)] text-[#9fd4b6]" : "border-dashed border-oro bg-[rgb(182_154_101/0.1)] text-oro2"}>
+              <Etiqueta clase={completas === ETAPAS_CUSTODIA.length ? "border-[rgb(46_125_79/0.5)] bg-[rgb(46_125_79/0.14)] text-[#2e6b47]" : "border-dashed border-oro bg-[rgb(17_17_17/0.1)] text-oro2"}>
                 {completas}/{ETAPAS_CUSTODIA.length} ETAPAS REGISTRADAS
               </Etiqueta>
               <button className={BOTON} onClick={() => setHash(`${sel.id}:ver`)}><Eye size={16} /> Ver evidencia</button>
@@ -73,7 +73,7 @@ export function Custodia() {
                     {r && <span className="text-[13px] text-oro2">{r.fecha}</span>}
                   </div>
                   {r ? (
-                    <div className="mt-1.5 grid gap-0.5 text-[14px] text-[#dce3ea]">
+                    <div className="mt-1.5 grid gap-0.5 text-[14px] text-texto">
                       <span><span className="text-suave">Responsable:</span> {r.responsable}</span>
                       {r.lugar && <span><span className="text-suave">Lugar:</span> {r.lugar}</span>}
                       {r.nota && <span className="text-suave">{r.nota}</span>}

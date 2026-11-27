@@ -9,7 +9,7 @@ export function EncabezadoPagina({
       <div className="min-w-0">
         <span className="font-mono text-[13px] tracking-[0.08em] text-oro2">{etiqueta}</span>
         <h1 className="font-serif mt-1 text-[44px] leading-tight font-medium">{titulo}</h1>
-        {subtitulo && <p className="font-serif text-[20px] text-[#dfe6ec] italic">{subtitulo}</p>}
+        {subtitulo && <p className="font-serif text-[20px] text-texto italic">{subtitulo}</p>}
       </div>
       {children && <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>}
     </header>
@@ -17,15 +17,15 @@ export function EncabezadoPagina({
 }
 
 export const ESTADO_EVIDENCIA: Record<EstadoEvidencia, { texto: string; clase: string }> = {
-  revisado: { texto: "REVISADO", clase: "border-[rgb(111_176_140/0.5)] bg-[rgb(111_176_140/0.14)] text-[#9fd4b6]" },
-  "en-revision": { texto: "EN REVISIÓN", clase: "border-[rgb(220_196_143/0.5)] bg-[rgb(182_154_101/0.14)] text-oro2" },
-  "sin-archivos": { texto: "SIN ARCHIVOS", clase: "border-linea2 bg-white/[0.04] text-suave" },
+  revisado: { texto: "REVISADO", clase: "border-[rgb(46_125_79/0.5)] bg-[rgb(46_125_79/0.14)] text-[#2e6b47]" },
+  "en-revision": { texto: "EN REVISIÓN", clase: "border-[rgb(17_17_17/0.5)] bg-[rgb(17_17_17/0.14)] text-oro2" },
+  "sin-archivos": { texto: "SIN ARCHIVOS", clase: "border-linea2 bg-black/[0.04] text-suave" },
 };
 
 export const SOLIDEZ: Record<Solidez, { texto: string; clase: string; barra: string }> = {
-  solida: { texto: "ACREDITADA", clase: "border-[rgb(111_176_140/0.5)] bg-[rgb(111_176_140/0.14)] text-[#9fd4b6]", barra: "bg-ok" },
-  parcial: { texto: "PARCIAL", clase: "border-[rgb(220_196_143/0.5)] bg-[rgb(182_154_101/0.14)] text-oro2", barra: "bg-oro" },
-  "por-vincular": { texto: "POR VINCULAR", clase: "border-dashed border-linea bg-white/[0.03] text-suave", barra: "bg-acero" },
+  solida: { texto: "ACREDITADA", clase: "border-[rgb(46_125_79/0.5)] bg-[rgb(46_125_79/0.14)] text-[#2e6b47]", barra: "bg-ok" },
+  parcial: { texto: "PARCIAL", clase: "border-[rgb(17_17_17/0.5)] bg-[rgb(17_17_17/0.14)] text-oro2", barra: "bg-oro" },
+  "por-vincular": { texto: "POR VINCULAR", clase: "border-dashed border-linea bg-black/[0.03] text-suave", barra: "bg-acero" },
 };
 
 export function Etiqueta({ clase, children }: { clase: string; children: React.ReactNode }) {
@@ -43,7 +43,7 @@ export function Chip({ activo, onClick, children }: { activo: boolean; onClick: 
       onClick={onClick}
       aria-pressed={activo}
       className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
-        activo ? "border-oro bg-[rgb(182_154_101/0.18)] text-oro2" : "border-linea2 text-suave hover:border-linea hover:text-texto"
+        activo ? "border-oro bg-[rgb(17_17_17/0.18)] text-oro2" : "border-linea2 text-suave hover:border-linea hover:text-texto"
       }`}
     >
       {children}
@@ -52,6 +52,6 @@ export function Chip({ activo, onClick, children }: { activo: boolean; onClick: 
 }
 
 export const BOTON =
-  "inline-flex items-center gap-2 rounded-md border border-oro px-3.5 py-1.5 text-[13.5px] text-oro2 hover:bg-[rgb(182_154_101/0.14)] disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center gap-2 rounded-md border border-oro px-3.5 py-1.5 text-[13.5px] text-oro2 hover:bg-[rgb(17_17_17/0.14)] disabled:cursor-not-allowed disabled:opacity-40";
 export const BOTON_ICONO =
   "grid h-9 w-9 place-items-center rounded-md border border-linea2 text-suave hover:border-oro hover:text-oro2 disabled:cursor-not-allowed disabled:opacity-35";

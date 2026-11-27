@@ -60,7 +60,7 @@ export function Documentacion() {
           <Chip activo={tipo === "pdf"} onClick={() => setTipo("pdf")}>PDF ({cuenta("pdf")})</Chip>
           <Chip activo={tipo === "imagen"} onClick={() => setTipo("imagen")}>Imágenes ({cuenta("imagen")})</Chip>
           <Chip activo={tipo === "pendiente"} onClick={() => setTipo("pendiente")}>Pendientes de cargar ({cuenta("pendiente")})</Chip>
-          <label className="ml-auto flex h-10 w-[min(340px,100%)] items-center gap-2 rounded-lg border border-linea2 bg-white/[0.04] px-3 text-suave focus-within:border-oro">
+          <label className="ml-auto flex h-10 w-[min(340px,100%)] items-center gap-2 rounded-lg border border-linea2 bg-black/[0.04] px-3 text-suave focus-within:border-oro">
             <Search size={17} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar documento…" className="w-full bg-transparent text-[14px] text-texto outline-none" aria-label="Buscar documento" />
           </label>
@@ -82,8 +82,8 @@ export function Documentacion() {
                 <td className="pr-4 text-suave">{f.origen}</td>
                 <td className="pr-4 text-suave">{f.categoria}</td>
                 <td className="pr-4">
-                  {f.archivo ? <span className="font-mono text-[12.5px] text-[#dce3ea]">{f.archivo.split("/").pop()} <span className="text-suave">· {f.tipo.toUpperCase()}</span></span>
-                    : <Etiqueta clase="border-dashed border-oro bg-[rgb(182_154_101/0.1)] text-oro2">PENDIENTE DE CARGAR</Etiqueta>}
+                  {f.archivo ? <span className="font-mono text-[12.5px] text-texto">{f.archivo.split("/").pop()} <span className="text-suave">· {f.tipo.toUpperCase()}</span></span>
+                    : <Etiqueta clase="border-dashed border-oro bg-[rgb(17_17_17/0.1)] text-oro2">PENDIENTE DE CARGAR</Etiqueta>}
                 </td>
                 <td className="py-2">
                   <div className="flex justify-end gap-1.5">

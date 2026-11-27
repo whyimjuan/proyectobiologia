@@ -9,6 +9,7 @@ import {
 } from "@/data/caso";
 import { useHash } from "@/lib/useHash";
 import { VisorEvidencia } from "@/components/visor/VisorEvidencia";
+import { LogoFGR } from "@/components/LogoFGR";
 
 const MapaRuta = dynamic(() => import("@/components/dashboard/MapaRuta").then((m) => m.MapaRuta), {
   ssr: false,
@@ -19,7 +20,6 @@ type FaseId = "apertura" | "pruebas" | "clausura";
 type Pantalla = { titulo: string; render: (abrir: (id: string) => void) => React.ReactNode };
 type Fase = { id: FaseId; nombre: string; cuando: string; pantallas: Pantalla[] };
 
-const LOGO = "/img/logo-fgr.png";
 const CAPTURA = "/evidencias/P-09-captura.png";
 
 // ── Orden de desahogo: primero lo que incorpora cada testigo, luego el resto ──
@@ -42,8 +42,7 @@ function Lamina({ fase, children }: { fase: string; children: React.ReactNode })
   return (
     <div className="flex h-full flex-col px-[6vw] pt-[3.5vh] pb-[7vh]">
       <header className="flex items-center justify-between border-b-2 border-[#111] pb-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO} alt="Fiscalía General de la República" className="h-[8.5vh] w-auto" />
+        <LogoFGR alto="8.5vh" />
         <div className="text-right text-[clamp(12px,1vw,17px)] leading-snug tracking-[0.06em] uppercase">
           <div className="font-bold">Ministerio Público de la Federación</div>
           <div>{CASO.causa} · Carpeta {CASO.carpeta}</div>
@@ -65,8 +64,7 @@ function Titulo({ children, sub }: { children: React.ReactNode; sub?: string }) 
 function Caratula({ acto, nota }: { acto: string; nota: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-[8vw] pb-[5vh] text-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={LOGO} alt="Fiscalía General de la República" className="h-[17vh] w-auto" />
+      <LogoFGR alto="17vh" />
       <div className="mt-[4vh] text-[clamp(14px,1.15vw,20px)] tracking-[0.12em] uppercase">Tribunal de Enjuiciamiento · Audiencia de juicio oral</div>
       <div className="mt-1 text-[clamp(14px,1.15vw,20px)] tracking-[0.08em]">{CASO.causa.toUpperCase()} · CARPETA DE INVESTIGACIÓN {CASO.carpeta}</div>
       <div className="my-[4vh] h-px w-[min(560px,50vw)] bg-[#111]" />
@@ -258,8 +256,7 @@ function useCronometro() {
 function Seleccion({ elegir }: { elegir: (f: FaseId) => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-[7vw]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={LOGO} alt="Fiscalía General de la República" className="h-[11vh] w-auto" />
+      <LogoFGR alto="11vh" />
       <div className="mt-6 text-[14px] tracking-[0.12em] uppercase">{CASO.causa} · Modo audiencia</div>
       <h1 className="mt-1 text-[clamp(28px,2.6vw,44px)] font-bold">¿Qué parte del juicio va a presentar?</h1>
       <div className="mt-8 grid w-full max-w-6xl grid-cols-3 gap-6">

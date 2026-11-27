@@ -42,21 +42,21 @@ export function MapaRuta({
       const m = L.map(contenedor.current, { zoomControl: interactivo, scrollWheelZoom: interactivo, worldCopyJump: false });
       if (interactivo) m.zoomControl.setPosition("bottomright");
       mapa.current = m;
-      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-        attribution: "Esri, Maxar, Earthstar Geographics",
-        maxZoom: 12,
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Esri, HERE, Garmin, © OpenStreetMap",
+        maxZoom: 16,
       }).addTo(m);
 
       const A = LUGARES.arandas.coord, M = LUGARES.manzanillo.coord, Q = LUGARES.qinzhou.coord;
       const S = LUGARES.shenzhen.coord, F = LUGARES.frankfurt.coord;
       // Tramo terrestre Arandas → Manzanillo (aproximado, animado)
-      L.polyline([A, [20.2, -103.2], [19.6, -103.7], M], { color: "#DCC48F", weight: 3, className: "ruta-animada" })
+      L.polyline([A, [20.2, -103.2], [19.6, -103.7], M], { color: "#6b1d2e", weight: 3, className: "ruta-animada" })
         .addTo(m).bindTooltip("Traslado terrestre · 6 ago 2026", { sticky: true, className: "etiqueta-mapa" });
       // Tramo marítimo (esquemático)
-      L.polyline([M, [17, -140], [17, -200], [19, -240], Q], { color: "#DCC48F", weight: 1.8, opacity: 0.7, dashArray: "2 8" })
+      L.polyline([M, [17, -140], [17, -200], [19, -240], Q], { color: "#6b1d2e", weight: 1.8, opacity: 0.8, dashArray: "2 8" })
         .addTo(m).bindTooltip("MV Pacific Lotus · viaje 26W33 · trazo esquemático", { sticky: true, className: "etiqueta-mapa" });
       // Órdenes desde la sede (Shenzhen) hacia México
-      L.polyline([S, [40, -200], [32, -130], M], { color: "#a9bfd4", weight: 1.2, opacity: 0.45, dashArray: "1 7" })
+      L.polyline([S, [40, -200], [32, -130], M], { color: "#333333", weight: 1.2, opacity: 0.6, dashArray: "1 7" })
         .addTo(m).bindTooltip("Órdenes y pagos a distancia (correo, WhatsApp, WeChat, banca)", { sticky: true, className: "etiqueta-mapa" });
 
       const punto = (id: LugarId, dir: "left" | "right" | "top" | "bottom") => {

@@ -25,7 +25,7 @@ const TEXTO_ESTADO = { revisado: "Revisado", "en-revision": "En revisión", "sin
 function Dato({ icono, etiqueta, children }: { icono: React.ReactNode; etiqueta: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 text-[#cdd6df]">{icono}</span>
+      <span className="mt-0.5 text-texto">{icono}</span>
       <div>
         <div className="text-[13px] text-suave">{etiqueta}</div>
         <div className="text-[15.5px] font-medium">{children}</div>
@@ -70,15 +70,12 @@ export function Dashboard() {
       {/* ── Fila 1: portada del caso + mapa ───────────────────────────── */}
       <div className="grid min-h-[370px] gap-5 xl:grid-cols-[1.12fr_1fr]">
         <section className="panel">
-          {/* Fotografía de campo de agave (licencia CC BY-SA 4.0) */}
-          <div className="absolute inset-0 bg-[url(/img/campo-agave.jpg)] bg-[length:75%_auto] bg-[right_62%] bg-no-repeat [filter:saturate(.8)_brightness(1)_contrast(1.05)_hue-rotate(-10deg)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#183458_0%,#183458_25%,rgb(24_52_88/0.82)_42%,rgb(24_52_88/0.05)_75%,rgb(24_52_88/0.3)_100%),linear-gradient(0deg,rgb(21_45_74/0.6),transparent_40%)]" />
           <div className="relative z-10 w-full max-w-[640px] px-8 py-6">
-            <span className="font-mono inline-block rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(182_154_101/0.14)] px-3 py-1 text-[13.5px] font-medium tracking-[0.05em] text-oro2">
+            <span className="font-mono inline-block rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(17_17_17/0.14)] px-3 py-1 text-[13.5px] font-medium tracking-[0.05em] text-oro2">
               EXPEDIENTE: {CASO.expediente}
             </span>
-            <h1 className="font-serif mt-4 text-[clamp(40px,3.6vw,54px)] leading-[1.05] font-medium text-[#f6f2e9]">{CASO.nombre}</h1>
-            <p className="font-serif mt-1 max-w-[400px] text-[22px] leading-snug text-[#dfe6ec] italic">{CASO.subtitulo}</p>
+            <h1 className="font-serif mt-4 text-[clamp(40px,3.6vw,54px)] leading-[1.05] font-medium text-texto">{CASO.nombre}</h1>
+            <p className="font-serif mt-1 max-w-[400px] text-[22px] leading-snug text-texto italic">{CASO.subtitulo}</p>
             <div className="my-4 h-0.5 w-16 bg-oro" />
             <div className="grid grid-cols-2 gap-x-6">
               <div className="grid gap-3">
@@ -91,7 +88,7 @@ export function Dashboard() {
               <div className="grid gap-3 border-l border-linea2 pl-5">
                 <Dato icono={<FileText size={22} />} etiqueta="Evidencias registradas:">{EVIDENCIAS.length}</Dato>
                 <Dato icono={<Users size={22} />} etiqueta="Testimonios:">{TOTAL_TESTIMONIOS}</Dato>
-                <Dato icono={<span className="block h-5 w-5 rounded-full bg-[radial-gradient(circle_at_35%_35%,#e8d3a4,#9c7f4b)]" />} etiqueta="Estado:">
+                <Dato icono={<span className="block h-5 w-5 rounded-full bg-oro2" />} etiqueta="Estado:">
                   <span className="text-oro2">{CASO.estado}</span>
                 </Dato>
               </div>
@@ -101,17 +98,17 @@ export function Dashboard() {
 
         <section ref={panelMapa} className="panel min-h-[370px]">
           <MapaRuta activo={activo} onSeleccionar={seleccionar} />
-          <div className="absolute inset-x-0 top-0 z-[600] flex items-center gap-2.5 bg-gradient-to-b from-[rgb(11_24_40/0.9)] to-transparent px-5 pt-4 pb-6">
+          <div className="absolute inset-x-0 top-0 z-[600] flex items-center gap-2.5 bg-gradient-to-b from-[rgb(255_255_255/0.9)] to-transparent px-5 pt-4 pb-6">
             <MapPin size={20} className="text-oro" />
             <h2 className="font-plex text-[17px] font-medium">La Ruta del Agave</h2>
-            <Link href="/mapa/" className="ml-auto flex items-center gap-1.5 rounded-md border border-oro bg-[rgb(12_26_43/0.6)] px-3 py-1.5 text-[13px] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">
+            <Link href="/mapa/" className="ml-auto flex items-center gap-1.5 rounded-md border border-oro bg-[rgb(255_255_255/0.6)] px-3 py-1.5 text-[13px] text-oro2 hover:bg-[rgb(17_17_17/0.15)]">
               Ver recorrido completo <ArrowRight size={14} />
             </Link>
           </div>
           <div className="absolute inset-x-5 bottom-4 z-[600] flex items-center gap-4">
             <button
               onClick={() => { if (!reproduciendo && activo === ACONTECIMIENTOS.length - 1) setActivo(null); setReproduciendo((r) => !r); setFicha(null); }}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-white bg-[rgb(12_26_43/0.6)] hover:border-oro2"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-white bg-[rgb(255_255_255/0.6)] hover:border-oro2"
               aria-label={reproduciendo ? "Pausar recorrido" : "Reproducir recorrido"}
             >
               {reproduciendo ? <Pause size={18} fill="#fff" /> : <Play size={18} fill="#fff" className="ml-0.5" />}
@@ -131,14 +128,14 @@ export function Dashboard() {
               ))}
               {evActivo && (
                 <div
-                  className="absolute bottom-6 -translate-x-1/2 rounded border border-linea bg-[rgb(12_26_43/0.9)] px-2 py-0.5 text-[12px] whitespace-nowrap transition-[left] duration-500"
+                  className="absolute bottom-6 -translate-x-1/2 rounded border border-linea bg-[rgb(255_255_255/0.9)] px-2 py-0.5 text-[12px] whitespace-nowrap transition-[left] duration-500"
                   style={{ left: `${Math.min(Math.max(progreso, 15), 85)}%` }}
                 >
                   {evActivo.fecha} · {evActivo.titulo}
                 </div>
               )}
             </div>
-            <button onClick={() => panelMapa.current?.requestFullscreen?.()} className="text-white hover:text-oro2" aria-label="Mapa en pantalla completa">
+            <button onClick={() => panelMapa.current?.requestFullscreen?.()} className="text-texto hover:text-oro2" aria-label="Mapa en pantalla completa">
               <Maximize size={20} />
             </button>
           </div>
@@ -148,14 +145,11 @@ export function Dashboard() {
       {/* ── Fila 2: resumen · accesos · acontecimientos ───────────────── */}
       <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-[1.05fr_0.95fr_1.1fr]">
         <section className="seccion min-h-[210px] overflow-hidden">
-          {/* Fotografía de puerto (dominio público CC0) */}
-          <div className="absolute top-0 right-0 bottom-0 w-[40%] bg-[url(/img/puerto.jpg)] bg-[length:230%_auto] bg-[92%_25%] [filter:saturate(.6)_brightness(.85)_contrast(1.08)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_58%,rgb(16_34_58/0.2)_88%)]" />
-          <div className="relative z-10 flex h-full w-[64%] flex-col">
+          <div className="relative z-10 flex h-full flex-col">
             <h2 className="titulo-seccion flex items-center gap-2 py-3"><FileText size={18} className="text-oro" /> Resumen del caso</h2>
-            <p className="font-serif text-[16.5px] leading-snug text-[#eef1f4] italic">“{CASO.teoria}”</p>
+            <p className="font-serif text-[16.5px] leading-snug text-texto italic">“{CASO.teoria}”</p>
             <p className="mt-2 text-[13px] text-suave">{CASO.causa} · {CASO.partes}</p>
-            <Link href="/caso/" className="mt-auto mb-1 flex items-center gap-1.5 self-start rounded-md border border-oro px-4 py-1.5 text-[13px] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">
+            <Link href="/caso/" className="mt-auto mb-1 flex items-center gap-1.5 self-start rounded-md border border-oro px-4 py-1.5 text-[13px] text-oro2 hover:bg-[rgb(17_17_17/0.15)]">
               Leer más <ArrowRight size={14} />
             </Link>
           </div>
@@ -170,7 +164,7 @@ export function Dashboard() {
               { href: "/mapa/", t: "Abrir mapa", i: MapIcon },
               { href: "/audiencia/", t: "Modo audiencia", i: Presentation },
             ].map(({ href, t, i: I }) => (
-              <Link key={href} href={href} className="flex h-[130px] flex-col items-center justify-center gap-3 rounded-lg border border-[rgb(220_196_143/0.28)] px-2 text-center text-[14px] leading-tight hover:border-oro hover:bg-[rgb(182_154_101/0.08)]">
+              <Link key={href} href={href} className="flex h-[130px] flex-col items-center justify-center gap-3 rounded-lg border border-[rgb(17_17_17/0.28)] px-2 text-center text-[14px] leading-tight hover:border-oro hover:bg-[rgb(17_17_17/0.08)]">
                 <I size={34} strokeWidth={1.3} className="text-oro" />
                 {t}
               </Link>
@@ -192,7 +186,7 @@ export function Dashboard() {
                 <li key={a.id}>
                   <button
                     onClick={() => seleccionar(i)}
-                    className={`relative grid w-full grid-cols-[16px_118px_1fr_24px] items-center gap-2 border-b border-linea2 py-[7px] text-left text-[13.5px] transition-colors hover:bg-[rgb(182_154_101/0.08)] ${on ? "bg-[rgb(182_154_101/0.1)]" : ""}`}
+                    className={`relative grid w-full grid-cols-[16px_118px_1fr_24px] items-center gap-2 border-b border-linea2 py-[7px] text-left text-[13.5px] transition-colors hover:bg-[rgb(17_17_17/0.08)] ${on ? "bg-[rgb(17_17_17/0.1)]" : ""}`}
                   >
                     <span className={`relative z-10 h-[11px] w-[11px] rounded-full border-2 border-oro ${on ? "bg-oro2" : "bg-tinta"}`} />
                     <span className="text-suave">{a.fecha}</span>
@@ -222,7 +216,7 @@ export function Dashboard() {
                 <Link key={c.id} href={`/evidencias/#${c.id}`} className="carpeta" title={`Abrir carpeta: ${c.nombre}`}>
                   <span className="pestana" />
                   <span className="cuerpo flex flex-col items-center justify-center gap-1.5 px-3 text-center">
-                    <span className="font-mono absolute top-2 right-2.5 text-[10.5px] text-[#93a3b3]">{c.codigo}</span>
+                    <span className="font-mono absolute top-2 right-2.5 text-[10.5px] text-suave">{c.codigo}</span>
                     <I size={30} strokeWidth={1.3} className="text-oro2" />
                     <span className="text-[14px] leading-tight font-medium">{c.nombre}</span>
                     <span className="flex items-center gap-1.5 text-[12px] text-suave">
@@ -238,10 +232,10 @@ export function Dashboard() {
           </div>
           <button onClick={() => carrusel.current?.scrollBy({ left: 420, behavior: "smooth" })} className="absolute top-1/2 right-0 z-10 grid h-10 w-10 -translate-y-1/3 place-items-center rounded-full border border-white/35 hover:border-oro" aria-label="Carpetas siguientes"><ChevronRight size={20} /></button>
         </div>
-        <div className="mx-14 mt-1 h-2 rounded-sm bg-gradient-to-b from-[rgb(182_154_101/0.35)] to-[rgb(182_154_101/0.05)]" />
+        <div className="mx-14 mt-1 h-2 rounded-sm bg-gradient-to-b from-[rgb(17_17_17/0.35)] to-[rgb(17_17_17/0.05)]" />
       </section>
 
-      <p className="text-[11px] text-[#8394a6]">
+      <p className="text-[11px] text-suave">
         Fotografías: “Paisaje agavero (Tequila, Jalisco) I”, Wikimedia Commons, CC BY-SA 4.0 · “CMA CGM Tosca by Night”, Wikimedia Commons, CC0.
         Mapa: Esri World Imagery.
       </p>

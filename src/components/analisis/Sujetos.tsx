@@ -45,7 +45,7 @@ export function Sujetos() {
             return (
               <button key={s.id} id={`tarjeta-${s.id}`} onClick={() => setHash(s.id)} className={`panel p-5 text-left transition-colors ${on ? "border-oro2 shadow-[0_0_0_1px_var(--color-oro2)]" : "hover:border-oro"}`}>
                 <div className="flex items-start gap-3">
-                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border ${s.id === "S-01" ? "border-oro2 bg-[rgb(182_154_101/0.18)]" : "border-linea"}`}>
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border ${s.id === "S-01" ? "border-oro2 bg-[rgb(17_17_17/0.18)]" : "border-linea"}`}>
                     <Ic size={22} strokeWidth={1.5} className="text-oro2" />
                   </span>
                   <div className="min-w-0">
@@ -55,7 +55,7 @@ export function Sujetos() {
                   </div>
                   {s.pais && <Bandera pais={s.pais} className="ml-auto shrink-0" />}
                 </div>
-                {s.rol.startsWith("Testigo") && <div className="mt-3"><Etiqueta clase="border-[rgb(111_176_140/0.5)] bg-[rgb(111_176_140/0.14)] text-[#9fd4b6]">TESTIGO DE LA FISCALÍA</Etiqueta></div>}
+                {s.rol.startsWith("Testigo") && <div className="mt-3"><Etiqueta clase="border-[rgb(46_125_79/0.5)] bg-[rgb(46_125_79/0.14)] text-[#2e6b47]">TESTIGO DE LA FISCALÍA</Etiqueta></div>}
                 {s.situacion && !s.rol.startsWith("Testigo") && <div className="mt-3 text-[12.5px] text-suave">{s.situacion}</div>}
               </button>
             );
@@ -64,7 +64,7 @@ export function Sujetos() {
 
         <aside className="panel aparecer self-start p-6 xl:sticky xl:top-[96px]" key={sel.id}>
           <div className="flex items-center gap-4">
-            <span className="grid h-16 w-16 place-items-center rounded-full border border-oro bg-[rgb(182_154_101/0.12)]">
+            <span className="grid h-16 w-16 place-items-center rounded-full border border-oro bg-[rgb(17_17_17/0.12)]">
               <I size={30} strokeWidth={1.3} className="text-oro2" />
             </span>
             <div>
@@ -72,8 +72,8 @@ export function Sujetos() {
               <h2 className="font-serif text-[30px] leading-tight">{sel.nombre}</h2>
             </div>
           </div>
-          <p className="mt-4 text-[15px] leading-relaxed text-[#dce3ea]">{sel.descripcion}</p>
-          {sel.situacion && <div className="mt-3"><Etiqueta clase="border-[rgb(220_196_143/0.5)] bg-[rgb(182_154_101/0.14)] text-oro2">{sel.situacion.toUpperCase()}</Etiqueta></div>}
+          <p className="mt-4 text-[15px] leading-relaxed text-texto">{sel.descripcion}</p>
+          {sel.situacion && <div className="mt-3"><Etiqueta clase="border-[rgb(17_17_17/0.5)] bg-[rgb(17_17_17/0.14)] text-oro2">{sel.situacion.toUpperCase()}</Etiqueta></div>}
 
           <h3 className="titulo-seccion mt-6 border-t border-oro pt-3">Relaciones ({relaciones.length})</h3>
           <div className="mt-2 grid gap-1.5">
@@ -99,7 +99,7 @@ export function Sujetos() {
             ))}
           </div>
 
-          <Link href={`/relaciones/#${sel.id}`} className="mt-6 flex items-center gap-2 rounded-md border border-oro px-3 py-2 text-[13.5px] text-oro2 hover:bg-[rgb(182_154_101/0.12)]">
+          <Link href={`/relaciones/#${sel.id}`} className="mt-6 flex items-center gap-2 rounded-md border border-oro px-3 py-2 text-[13.5px] text-oro2 hover:bg-[rgb(17_17_17/0.12)]">
             <Network size={16} /> Ver en la red de relaciones
           </Link>
         </aside>
