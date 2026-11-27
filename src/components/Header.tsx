@@ -93,10 +93,10 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-[1200] flex h-[78px] shrink-0 items-center gap-5 border-b border-linea bg-[rgb(255_255_255/0.92)] px-6 backdrop-blur">
+    <header className="sticky top-0 z-[1200] flex h-[64px] shrink-0 items-center gap-5 border-b border-linea bg-[rgb(255_255_255/0.92)] px-6 backdrop-blur">
       <div className="flex min-w-0 items-center gap-4 border-l-2 border-oro pl-4">
         <div className="min-w-0">
-          <div className="font-plex truncate text-[16px] font-medium tracking-[0.04em]">
+          <div className="font-plex truncate text-[15px] font-medium tracking-[0.04em]">
             {CASO.institucion.toUpperCase()}
           </div>
           <div className="flex items-center gap-2 text-[13px] text-suave">

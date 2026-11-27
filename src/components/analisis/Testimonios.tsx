@@ -25,7 +25,7 @@ export function Testimonios() {
   return (
     <div className="grid gap-6 pb-4">
       <EncabezadoPagina etiqueta="EVIDENCIAS · DECLARACIONES" titulo="Testimonios" subtitulo="Las dos testigos de la Fiscalía: las dos vivieron los hechos.">
-        <div className="text-right"><div className="font-serif text-[34px] leading-none text-oro2">{TESTIMONIOS.length}</div><div className="text-[12px] tracking-[0.1em] text-suave">TESTIGOS</div></div>
+        <div className="text-right"><div className="font-serif text-[28px] leading-none text-oro2">{TESTIMONIOS.length}</div><div className="text-[12px] tracking-[0.1em] text-suave">TESTIGOS</div></div>
       </EncabezadoPagina>
 
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">

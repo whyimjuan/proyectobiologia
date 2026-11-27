@@ -17,7 +17,7 @@ export function TeoriaCaso() {
       <EncabezadoPagina etiqueta={`ANÁLISIS · ${CASO.causa.toUpperCase()}`} titulo="Teoría del caso" subtitulo={CASO.partes} />
 
       <blockquote className="panel relative border-l-4 !border-l-oro px-10 py-8">
-        <p className="font-serif text-[clamp(24px,2.2vw,34px)] leading-snug text-texto italic">{CASO.teoria}</p>
+        <p className="font-serif text-[clamp(20px,1.8vw,28px)] leading-snug text-texto italic">{CASO.teoria}</p>
       </blockquote>
 
       <nav className="flex flex-wrap gap-2" aria-label="Apartados">

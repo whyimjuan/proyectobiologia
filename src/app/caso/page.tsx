@@ -22,8 +22,8 @@ export default function Page() {
     <div className="grid gap-8 pb-4">
       <header>
         <span className="font-mono text-[13px] tracking-[0.08em] text-oro2">EXPEDIENTE {CASO.expediente}</span>
-        <h1 className="font-serif mt-1 text-[50px] leading-tight font-medium">{CASO.nombre}</h1>
-        <p className="font-serif text-[22px] text-texto italic">{CASO.subtitulo}</p>
+        <h1 className="font-serif mt-1 text-[38px] leading-tight font-medium">{CASO.nombre}</h1>
+        <p className="font-serif text-[18px] text-texto italic">{CASO.subtitulo}</p>
       </header>
 
       <div className="grid gap-8 xl:grid-cols-[1.1fr_1fr]">

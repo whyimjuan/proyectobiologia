@@ -31,9 +31,9 @@ export function Matriz() {
     <div className="grid gap-6 pb-4">
       <EncabezadoPagina etiqueta="ANÁLISIS · FISCALÍA" titulo="Matriz probatoria" subtitulo="Cada cargo contra Jonathan Ming y las pruebas que lo sostienen.">
         <div className="flex gap-6 text-right">
-          <div><div className="font-serif text-[34px] leading-none text-oro2">{PROPOSICIONES.length}</div><div className="text-[12px] tracking-[0.1em] text-suave">CARGOS</div></div>
-          <div><div className="font-serif text-[34px] leading-none text-oro2">{totalPruebas}</div><div className="text-[12px] tracking-[0.1em] text-suave">VÍNCULOS</div></div>
-          <div><div className="font-serif text-[34px] leading-none text-oro2">{pct}%</div><div className="text-[12px] tracking-[0.1em] text-suave">REGISTRADO</div></div>
+          <div><div className="font-serif text-[28px] leading-none text-oro2">{PROPOSICIONES.length}</div><div className="text-[12px] tracking-[0.1em] text-suave">CARGOS</div></div>
+          <div><div className="font-serif text-[28px] leading-none text-oro2">{totalPruebas}</div><div className="text-[12px] tracking-[0.1em] text-suave">VÍNCULOS</div></div>
+          <div><div className="font-serif text-[28px] leading-none text-oro2">{pct}%</div><div className="text-[12px] tracking-[0.1em] text-suave">REGISTRADO</div></div>
         </div>
       </EncabezadoPagina>
 

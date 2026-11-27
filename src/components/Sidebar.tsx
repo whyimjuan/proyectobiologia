@@ -13,13 +13,13 @@ export function Sidebar({ contraido, alternar }: { contraido: boolean; alternar:
   return (
     <aside
       className={`sticky top-0 flex h-screen shrink-0 flex-col border-r border-linea bg-gradient-to-b from-white to-white transition-[width] duration-300 ${
-        contraido ? "w-[78px]" : "w-[250px]"
+        contraido ? "w-[72px]" : "w-[226px]"
       }`}
     >
-      <Link href="/" className="flex flex-col items-center gap-2 px-3 pt-5 pb-3" title="Ir al Dashboard">
-        {contraido ? <EscudoFGR alto={46} /> : <LogoFGR alto={78} />}
+      <Link href="/" className="flex flex-col items-center gap-2 px-3 pt-4 pb-2" title="Ir al Dashboard">
+        {contraido ? <EscudoFGR alto={38} /> : <LogoFGR alto={50} />}
         {!contraido && (
-          <div className="w-full border-t border-linea pt-2 text-center text-[11px] leading-snug tracking-[0.08em] text-suave uppercase">
+          <div className="w-full border-t border-linea pt-2 text-center text-[10px] leading-snug tracking-[0.08em] text-suave uppercase">
             Sistema de Gestión de Expedientes
           </div>
         )}

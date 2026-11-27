@@ -23,10 +23,10 @@ export function LogoFGR({ alto, className = "" }: { alto: Alto; className?: stri
   return (
     <span role="img" aria-label="Fiscalía General de la República" className={`inline-flex shrink-0 items-center ${className}`} style={{ height: h, gap: u(0.16) }}>
       <EscudoFGR alto={h} />
-      <span className="flex flex-col justify-center font-[family-name:var(--font-montserrat)] text-[#7d7f82]" style={{ height: u(0.84), width: u(1.36) }}>
+      <span className="flex flex-col justify-center text-center font-[family-name:var(--font-montserrat)] text-[#76787b]" style={{ height: u(0.84), width: u(1.42) }}>
         <span className="block bg-[#9a9c9f]" style={{ height: `max(1px, ${u(0.012)})` }} />
-        <span className="block leading-none font-medium" style={{ fontSize: u(0.42), marginTop: u(0.07), letterSpacing: "0.01em" }}>FGR</span>
-        <span className="block leading-[1.25] font-medium whitespace-nowrap" style={{ fontSize: u(0.105), marginTop: u(0.07), letterSpacing: "0.16em" }}>
+        <span className="block leading-none font-semibold" style={{ fontSize: u(0.44), marginTop: u(0.07), letterSpacing: "0.08em", paddingLeft: "0.08em" }}>FGR</span>
+        <span className="block leading-[1.25] font-semibold whitespace-nowrap" style={{ fontSize: u(0.105), marginTop: u(0.07), letterSpacing: "0.14em", paddingLeft: "0.14em" }}>
           FISCALÍA GENERAL<br />DE LA REPÚBLICA
         </span>
         <span className="block bg-[#9a9c9f]" style={{ height: `max(1px, ${u(0.012)})`, marginTop: u(0.06) }} />

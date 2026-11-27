@@ -68,14 +68,14 @@ export function Dashboard() {
   return (
     <div className="grid gap-6">
       {/* ── Fila 1: portada del caso + mapa ───────────────────────────── */}
-      <div className="grid min-h-[370px] gap-5 xl:grid-cols-[1.12fr_1fr]">
+      <div className="grid min-h-[320px] gap-5 xl:grid-cols-[1.12fr_1fr]">
         <section className="panel">
           <div className="relative z-10 w-full max-w-[640px] px-8 py-6">
             <span className="font-mono inline-block rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(17_17_17/0.14)] px-3 py-1 text-[13.5px] font-medium tracking-[0.05em] text-oro2">
               EXPEDIENTE: {CASO.expediente}
             </span>
-            <h1 className="font-serif mt-4 text-[clamp(40px,3.6vw,54px)] leading-[1.05] font-medium text-texto">{CASO.nombre}</h1>
-            <p className="font-serif mt-1 max-w-[400px] text-[22px] leading-snug text-texto italic">{CASO.subtitulo}</p>
+            <h1 className="font-serif mt-4 text-[clamp(32px,2.8vw,42px)] leading-[1.05] font-medium text-texto">{CASO.nombre}</h1>
+            <p className="font-serif mt-1 max-w-[400px] text-[18px] leading-snug text-texto italic">{CASO.subtitulo}</p>
             <div className="my-4 h-0.5 w-16 bg-oro" />
             <div className="grid grid-cols-2 gap-x-6">
               <div className="grid gap-3">
@@ -96,7 +96,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <section ref={panelMapa} className="panel min-h-[370px]">
+        <section ref={panelMapa} className="panel min-h-[320px]">
           <MapaRuta activo={activo} onSeleccionar={seleccionar} />
           <div className="absolute inset-x-0 top-0 z-[600] flex items-center gap-2.5 bg-gradient-to-b from-[rgb(255_255_255/0.9)] to-transparent px-5 pt-4 pb-6">
             <MapPin size={20} className="text-oro" />

@@ -54,7 +54,7 @@ export function CentroEvidencias() {
       <EncabezadoPagina etiqueta="EVIDENCIAS · ACS-2026-001" titulo="Centro de evidencias" subtitulo="Acervo probatorio del expediente, clasificado por categoría.">
         <div className="flex gap-6 text-right">
           {[["Evidencias", EVIDENCIAS.length], ["Registradas", registradas], ["Con archivo", conArchivo]].map(([k, v]) => (
-            <div key={k}><div className="font-serif text-[34px] leading-none text-oro2">{v}</div><div className="text-[12px] tracking-[0.1em] text-suave uppercase">{k}</div></div>
+            <div key={k}><div className="font-serif text-[28px] leading-none text-oro2">{v}</div><div className="text-[12px] tracking-[0.1em] text-suave uppercase">{k}</div></div>
           ))}
         </div>
       </EncabezadoPagina>

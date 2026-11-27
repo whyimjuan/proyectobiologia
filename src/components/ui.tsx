@@ -8,8 +8,8 @@ export function EncabezadoPagina({
     <header className="flex flex-wrap items-end gap-4">
       <div className="min-w-0">
         <span className="font-mono text-[13px] tracking-[0.08em] text-oro2">{etiqueta}</span>
-        <h1 className="font-serif mt-1 text-[44px] leading-tight font-medium">{titulo}</h1>
-        {subtitulo && <p className="font-serif text-[20px] text-texto italic">{subtitulo}</p>}
+        <h1 className="font-serif mt-1 text-[34px] leading-tight font-medium">{titulo}</h1>
+        {subtitulo && <p className="font-serif text-[17px] text-texto italic">{subtitulo}</p>}
       </div>
       {children && <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>}
     </header>
