@@ -119,3 +119,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ruta-animada, .punto-mapa.activo, .aparecer { animation: none; }
 }
+
+/* ── Modo audiencia: estilo de escrito oficial (hoja blanca, letra Times) ── */
+.hoja { background: #fff; color: #111; font-family: "Times New Roman", Times, Georgia, serif; }
+.hoja .tabla-oficial { width: 100%; border-collapse: collapse; }
+.hoja .tabla-oficial th, .hoja .tabla-oficial td { border: 1px solid #222; padding: 0.55em 0.8em; text-align: left; vertical-align: top; }
+.hoja .tabla-oficial th { background: #e9e9e9; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.82em; }
+.hoja .mapa-oscuro .leaflet-tile-pane { filter: grayscale(1) contrast(1.05) brightness(1.05); }
+.hoja .leaflet-container { background: #fff; font-family: inherit; }
+.hoja .etiqueta-mapa { background: #fff; border-color: #222; color: #111; font-family: inherit; }

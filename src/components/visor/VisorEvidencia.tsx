@@ -48,17 +48,18 @@ export function VisorEvidencia({
   ];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Evidencia ${evidencia.id}`} className="fixed inset-0 z-[2000] flex flex-col bg-[rgb(6_14_25/0.94)] backdrop-blur-sm">
-      <div className="flex items-center gap-3 border-b border-linea px-6 py-3">
-        <FileText className="text-oro" size={22} />
+    <div role="dialog" aria-modal="true" aria-label={`Evidencia ${evidencia.id}`} className={`fixed inset-0 z-[2000] flex flex-col ${sala ? "hoja !bg-[#e4e4e0]" : "bg-[rgb(6_14_25/0.94)] backdrop-blur-sm"}`}>
+      <div className={`flex items-center gap-3 px-6 py-3 ${sala ? "border-b-2 border-[#111] bg-white" : "border-b border-linea"}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {sala ? <img src="/img/logo-fgr.png" alt="Fiscalía General de la República" className="h-10 w-auto" /> : <FileText className="text-oro" size={22} />}
         <div className="min-w-0">
-          <div className="font-mono text-[12px] tracking-[0.1em] text-oro2">
+          <div className={sala ? "text-[13px] font-bold tracking-[0.08em]" : "font-mono text-[12px] tracking-[0.1em] text-oro2"}>
             {sala ? `SE EXHIBE AL TRIBUNAL${evidencia.presenta ? ` · LA INCORPORA: ${evidencia.presenta.toUpperCase()}` : ""}` : `EVIDENCIA ${i + 1} DE ${lista.length}`}
           </div>
-          <div className="font-plex truncate text-[18px] font-medium">{evidencia.id} · {evidencia.nombre}</div>
+          <div className={sala ? "truncate text-[20px]" : "font-plex truncate text-[18px] font-medium"}>{evidencia.id} · {evidencia.nombre}</div>
         </div>
         {sala ? (
-          <span className="font-mono text-[13px] text-suave">{[evidencia.folio && `Folio ${evidencia.folio}`, evidencia.fecha].filter(Boolean).join(" · ")}</span>
+          <span className="text-[14px] text-[#333]">{[evidencia.folio && `Folio ${evidencia.folio}`, evidencia.fecha].filter(Boolean).join(" · ")}</span>
         ) : (
           <Etiqueta clase={est.clase}>{est.texto}</Etiqueta>
         )}
