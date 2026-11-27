@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, Maximize, MapPin, Info } from "lucide-react";
-import { ACONTECIMIENTOS } from "@/data/caso";
+import { ACONTECIMIENTOS_CLAVE as ACONTECIMIENTOS } from "@/data/caso";
 import { ETIQUETA_CORROBORACION } from "@/lib/corroboracion";
 import { useHash } from "@/lib/useHash";
 import { Bandera } from "@/components/Bandera";
@@ -42,7 +42,7 @@ export function MapaCompleto() {
 
   return (
     <div className="grid gap-5 pb-4">
-      <EncabezadoPagina etiqueta="EXPEDIENTE · GEOGRAFÍA" titulo="Mapa geográfico" subtitulo="La Ruta del Agave: Arandas → Manzanillo → China · Alemania." />
+      <EncabezadoPagina etiqueta="EXPEDIENTE · GEOGRAFÍA" titulo="Mapa geográfico" subtitulo="La Ruta del Agave: Arandas → Manzanillo → Qinzhou → Fráncfort." />
 
       <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
         <div ref={marco} className="panel h-[min(68vh,700px)] min-h-[440px] bg-[#0b1828]">
@@ -57,8 +57,8 @@ export function MapaCompleto() {
           </div>
           <div className="absolute bottom-4 left-4 z-[600] grid gap-1.5 rounded-md border border-linea bg-[rgb(10_22_37/0.88)] px-3.5 py-2.5 text-[12.5px]">
             <span className="flex items-center gap-2"><span className="h-[3px] w-6 bg-oro2" /> Trayecto terrestre (aproximado)</span>
-            <span className="flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dotted border-oro2/70" /> Trayecto marítimo · ruta no especificada</span>
-            <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border border-dashed border-oro2" /> Zona aproximada · ubicación pendiente</span>
+            <span className="flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dotted border-oro2/70" /> Trayecto marítimo (trazo esquemático)</span>
+            <span className="flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dotted border-[#a9bfd4]/70" /> Órdenes y pagos desde Shenzhen</span>
           </div>
         </div>
 
@@ -70,7 +70,7 @@ export function MapaCompleto() {
               <button key={a.id} onClick={() => { setReproduciendo(false); seleccionar(i); }} className={`rounded-lg border p-4 text-left transition-colors ${on ? "border-oro2 bg-[rgb(182_154_101/0.12)]" : "border-linea2 hover:border-linea"}`}>
                 <div className="flex items-center gap-2">
                   <span className="font-mono grid h-7 w-7 place-items-center rounded-full border border-oro text-[12px] text-oro2">{i + 1}</span>
-                  <span className="text-[13px] text-suave">{a.fecha}</span>
+                  <span className="text-[13px] text-suave">{a.fecha}{a.hora && ` · ${a.hora} h`}</span>
                   {a.bandera && <Bandera pais={a.bandera} className="ml-auto" />}
                 </div>
                 <div className="font-plex mt-2 text-[16px] font-medium">{a.titulo}</div>
@@ -89,8 +89,8 @@ export function MapaCompleto() {
           })}
           <p className="mt-1 flex gap-2 text-[12.5px] leading-relaxed text-suave">
             <Info size={15} className="mt-0.5 shrink-0" />
-            Las ubicaciones en China y Alemania se muestran como zonas del país: el expediente no precisa el lugar exacto de
-            la inspección ni de la detención.
+            Se muestran los {ACONTECIMIENTOS.length} acontecimientos clave. La cronología completa tiene todos los hechos con
+            sus pruebas. El trazo marítimo es esquemático: el expediente no precisa la ruta del buque.
           </p>
         </aside>
       </div>

@@ -55,7 +55,8 @@ export function Sujetos() {
                   </div>
                   {s.pais && <Bandera pais={s.pais} className="ml-auto shrink-0" />}
                 </div>
-                {s.porIdentificar && <div className="mt-3"><Etiqueta clase="border-dashed border-oro bg-[rgb(182_154_101/0.1)] text-oro2">IDENTIDAD POR REGISTRAR</Etiqueta></div>}
+                {s.rol.startsWith("Testigo") && <div className="mt-3"><Etiqueta clase="border-[rgb(111_176_140/0.5)] bg-[rgb(111_176_140/0.14)] text-[#9fd4b6]">TESTIGO DE LA FISCALÍA</Etiqueta></div>}
+                {s.situacion && !s.rol.startsWith("Testigo") && <div className="mt-3 text-[12.5px] text-suave">{s.situacion}</div>}
               </button>
             );
           })}
@@ -72,6 +73,7 @@ export function Sujetos() {
             </div>
           </div>
           <p className="mt-4 text-[15px] leading-relaxed text-[#dce3ea]">{sel.descripcion}</p>
+          {sel.situacion && <div className="mt-3"><Etiqueta clase="border-[rgb(220_196_143/0.5)] bg-[rgb(182_154_101/0.14)] text-oro2">{sel.situacion.toUpperCase()}</Etiqueta></div>}
 
           <h3 className="titulo-seccion mt-6 border-t border-oro pt-3">Relaciones ({relaciones.length})</h3>
           <div className="mt-2 grid gap-1.5">

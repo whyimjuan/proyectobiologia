@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Download, Eye, FileText, Mic, Search } from "lucide-react";
-import { CATEGORIAS, EVIDENCIAS, TESTIMONIOS, archivosDe, tipoArchivo } from "@/data/caso";
+import { BookOpen, Download, Eye, FileText, Mic, Search } from "lucide-react";
+import { CATEGORIAS, EVIDENCIAS, INDICE_PRUEBAS, TESTIMONIOS, archivosDe, tipoArchivo } from "@/data/caso";
 import { useHash } from "@/lib/useHash";
 import { normalizar } from "@/lib/texto";
-import { BOTON_ICONO, Chip, EncabezadoPagina, Etiqueta } from "@/components/ui";
+import { BOTON, BOTON_ICONO, Chip, EncabezadoPagina, Etiqueta } from "@/components/ui";
 import { VisorEvidencia } from "@/components/visor/VisorEvidencia";
 
 type Fila = {
@@ -50,7 +50,9 @@ export function Documentacion() {
 
   return (
     <div className="grid gap-6 pb-4">
-      <EncabezadoPagina etiqueta="EVIDENCIAS · ÍNDICE DOCUMENTAL" titulo="Documentación" subtitulo="Inventario de todos los archivos que integran el expediente." />
+      <EncabezadoPagina etiqueta="EVIDENCIAS · ÍNDICE DOCUMENTAL" titulo="Documentación" subtitulo="Inventario de todos los archivos que integran el expediente.">
+        <a href={INDICE_PRUEBAS} target="_blank" rel="noreferrer" className={BOTON}><BookOpen size={16} /> Índice de pruebas (P-00)</a>
+      </EncabezadoPagina>
 
       <section className="seccion pt-4">
         <div className="flex flex-wrap items-center gap-2">

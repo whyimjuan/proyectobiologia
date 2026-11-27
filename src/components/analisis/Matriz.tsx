@@ -29,9 +29,9 @@ export function Matriz() {
 
   return (
     <div className="grid gap-6 pb-4">
-      <EncabezadoPagina etiqueta="ANÁLISIS · FISCALÍA" titulo="Matriz probatoria" subtitulo="Hechos que se busca acreditar y las pruebas que los sostienen.">
+      <EncabezadoPagina etiqueta="ANÁLISIS · FISCALÍA" titulo="Matriz probatoria" subtitulo="Cada cargo contra Jonathan Ming y las pruebas que lo sostienen.">
         <div className="flex gap-6 text-right">
-          <div><div className="font-serif text-[34px] leading-none text-oro2">{PROPOSICIONES.length}</div><div className="text-[12px] tracking-[0.1em] text-suave">HECHOS</div></div>
+          <div><div className="font-serif text-[34px] leading-none text-oro2">{PROPOSICIONES.length}</div><div className="text-[12px] tracking-[0.1em] text-suave">CARGOS</div></div>
           <div><div className="font-serif text-[34px] leading-none text-oro2">{totalPruebas}</div><div className="text-[12px] tracking-[0.1em] text-suave">VÍNCULOS</div></div>
           <div><div className="font-serif text-[34px] leading-none text-oro2">{pct}%</div><div className="text-[12px] tracking-[0.1em] text-suave">REGISTRADO</div></div>
         </div>
@@ -51,7 +51,7 @@ export function Matriz() {
         <table className="w-full min-w-[980px] border-separate border-spacing-y-2 text-left text-[14px]">
           <thead>
             <tr className="text-[11.5px] tracking-[0.1em] text-suave">
-              <th className="px-4 font-semibold">HECHO A ACREDITAR</th>
+              <th className="px-4 font-semibold">CARGO Y CÓMO SE PRUEBA</th>
               <th className="font-semibold">ACONTEC.</th>
               <th className="font-semibold">EVIDENCIAS</th>
               <th className="font-semibold">TESTIMONIOS</th>
@@ -65,8 +65,9 @@ export function Matriz() {
               return (
                 <tr key={p.id} id={p.id} onClick={() => setHash(p.id)} className={`cursor-pointer align-top ${marcado ? "[&>td]:border-oro2 [&>td]:bg-[rgb(182_154_101/0.1)]" : "[&>td]:bg-panel"}`}>
                   <td className="rounded-l-lg border-y border-l border-linea px-4 py-4">
-                    <div className="font-mono text-[12.5px] text-oro2">{p.id} · {p.elemento.toUpperCase()}</div>
-                    <div className="mt-1 max-w-xl text-[15px] leading-snug">{p.hecho}</div>
+                    <div className="font-mono text-[12.5px] text-oro2">{p.id} · {p.fundamento.toUpperCase()}</div>
+                    <div className="font-plex mt-1 text-[18px] font-medium">{p.cargo}</div>
+                    <div className="mt-1 max-w-xl text-[14.5px] leading-snug text-[#dce3ea]">{p.hecho}</div>
                   </td>
                   <td className="border-y border-linea py-4 pr-3">
                     <div className="flex flex-wrap gap-1">

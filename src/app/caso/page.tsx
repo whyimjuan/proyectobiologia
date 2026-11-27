@@ -8,9 +8,11 @@ export const metadata = { title: "Información del caso · AGAVE CASE SYSTEM" };
 export default function Page() {
   const filas: [string, React.ReactNode][] = [
     ["Expediente", <span key="e" className="font-mono text-oro2">{CASO.expediente}</span>],
-    ["Institución", `${CASO.institucion} · ${CASO.fiscalia}`],
-    ["Acusado", `${CASO.acusado} (nacionalidad china)`],
-    ["Fecha de apertura", CASO.apertura],
+    ["Causa penal", <span key="c" className="font-mono">{CASO.causa.replace("Causa penal ", "")}</span>],
+    ["Carpeta", <span key="ca" className="font-mono">{CASO.carpeta}</span>],
+    ["Partes", CASO.partes],
+    ["Acusado", `${CASO.acusado} (nacionalidad china, 55 años)`],
+    ["Denuncia", CASO.apertura],
     ["Estado", <span key="s" className="text-oro2">{CASO.estado}</span>],
     ["Material", CASO.material],
     ["Países relacionados", <span key="p" className="flex items-center gap-3">{CASO.paises.map((p) => <span key={p.codigo} className="flex items-center gap-1.5"><Bandera pais={p.codigo} />{p.nombre}</span>)}</span>],
@@ -28,13 +30,8 @@ export default function Page() {
         <section className="seccion">
           <h2 className="titulo-seccion py-3">Resumen del expediente</h2>
           <p className="text-[16px] leading-relaxed text-[#dce3ea]">{CASO.resumen}</p>
-          <p className="mt-3 text-[16px] leading-relaxed text-[#dce3ea]">
-            El material se adquirió el 5 de agosto en Arandas, Jalisco, se trasladó por tierra al puerto de Manzanillo y se
-            embarcó por vía marítima hacia China, donde fue detectado en una inspección aduanera tras ser marcado como
-            sospechoso. Jonathan no estuvo presente en la firma del contrato ni en el despacho aduanal; fue detenido
-            posteriormente en Alemania, en septiembre.
-          </p>
-          <p className="mt-4 text-[13px] text-suave">Las afirmaciones de este expediente son materia de prueba ante el jurado.</p>
+          <p className="font-serif mt-4 border-l-2 border-oro pl-4 text-[20px] leading-snug text-[#eef1f4] italic">“{CASO.teoria}”</p>
+          <p className="mt-4 text-[13px] text-suave">Teoría del caso de la Fiscalía. Las afirmaciones son materia de prueba ante el jurado.</p>
         </section>
         <section className="seccion">
           <h2 className="titulo-seccion py-3">Datos generales</h2>

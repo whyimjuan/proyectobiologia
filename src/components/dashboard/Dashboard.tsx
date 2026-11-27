@@ -4,32 +4,20 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, FileText, Folder, Globe, Leaf, Mail, Map as MapIcon,
-  MapPin, Maximize, Mic, Pause, Play, Presentation, Scale, Search, Ship, Truck, User, Users, Zap,
+  ArrowRight, Calendar, ChevronLeft, ChevronRight, Clock, FileText, Folder, Globe, Map as MapIcon,
+  MapPin, Maximize, Pause, Play, Presentation, User, Users, Zap,
 } from "lucide-react";
 import {
-  ACONTECIMIENTOS, CASO, CATEGORIAS, EVIDENCIAS, TOTAL_TESTIMONIOS, documentosEnCategoria, type Acontecimiento, type CategoriaId,
+  ACONTECIMIENTOS_CLAVE as ACONTECIMIENTOS, CASO, CATEGORIAS, EVIDENCIAS, TOTAL_TESTIMONIOS, documentosEnCategoria,
 } from "@/data/caso";
 import { Bandera } from "../Bandera";
+import { ICONO_ACONTECIMIENTO, ICONO_CATEGORIA } from "../iconos";
 import { FichaAcontecimiento } from "./FichaAcontecimiento";
 
 const MapaRuta = dynamic(() => import("./MapaRuta").then((m) => m.MapaRuta), {
   ssr: false,
   loading: () => <div className="absolute inset-0 grid place-items-center text-[13px] text-suave">Cargando mapa…</div>,
 });
-
-const ICONO_EVENTO: Record<Acontecimiento["icono"], React.ReactNode> = {
-  agave: <Leaf size={17} className="text-suave" />,
-  camion: <Truck size={17} className="text-oro" />,
-  barco: <Ship size={17} className="text-oro" />,
-  inspeccion: <Search size={17} className="text-oro" />,
-  detencion: <User size={17} className="text-oro" />,
-};
-
-const ICONO_CATEGORIA: Record<CategoriaId, React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>> = {
-  comercial: FileText, transporte: Truck, inspeccion: Search, vegetal: Leaf,
-  comunicaciones: Mail, periciales: Scale, testimonios: Mic, otros: Folder,
-};
 
 const PUNTO_ESTADO = { revisado: "bg-ok", "en-revision": "bg-oro", "sin-archivos": "bg-[#6b7886]" } as const;
 const TEXTO_ESTADO = { revisado: "Revisado", "en-revision": "En revisión", "sin-archivos": "Sin archivos" } as const;
@@ -95,7 +83,7 @@ export function Dashboard() {
             <div className="grid grid-cols-2 gap-x-6">
               <div className="grid gap-3">
                 <Dato icono={<User size={22} />} etiqueta="Acusado:">{CASO.acusado}</Dato>
-                <Dato icono={<Calendar size={22} />} etiqueta="Fecha de apertura:">{CASO.apertura}</Dato>
+                <Dato icono={<Calendar size={22} />} etiqueta="Denuncia:">{CASO.apertura}</Dato>
                 <Dato icono={<Globe size={22} />} etiqueta="Países involucrados:">
                   <span className="mt-1 flex gap-2">{CASO.paises.map((p) => <Bandera key={p.codigo} pais={p.codigo} />)}</span>
                 </Dato>
@@ -161,15 +149,12 @@ export function Dashboard() {
       <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-[1.05fr_0.95fr_1.1fr]">
         <section className="seccion min-h-[210px] overflow-hidden">
           {/* Fotografía de puerto (dominio público CC0) */}
-          <div className="absolute top-0 right-0 bottom-0 w-[52%] bg-[url(/img/puerto.jpg)] bg-[length:230%_auto] bg-[92%_25%] [filter:saturate(.6)_brightness(.85)_contrast(1.08)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_45%,rgb(16_34_58/0.15)_82%)]" />
-          <div className="relative z-10 flex h-full w-[66%] flex-col">
+          <div className="absolute top-0 right-0 bottom-0 w-[40%] bg-[url(/img/puerto.jpg)] bg-[length:230%_auto] bg-[92%_25%] [filter:saturate(.6)_brightness(.85)_contrast(1.08)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_58%,rgb(16_34_58/0.2)_88%)]" />
+          <div className="relative z-10 flex h-full w-[64%] flex-col">
             <h2 className="titulo-seccion flex items-center gap-2 py-3"><FileText size={18} className="text-oro" /> Resumen del caso</h2>
-            <p className="text-[14.5px] leading-relaxed text-[#dce3ea]">
-              <b className="text-white">{CASO.acusado}</b>, ciudadano chino y propietario de una empresa valuada en
-              <b className="text-white"> 2 mil millones de dólares</b>, es señalado como responsable del envío de
-              <b className="text-white"> 2 toneladas</b> de plantas jóvenes de agave azul de México a China, con presunto propósito de producir tequila.
-            </p>
+            <p className="font-serif text-[16.5px] leading-snug text-[#eef1f4] italic">“{CASO.teoria}”</p>
+            <p className="mt-2 text-[13px] text-suave">{CASO.causa} · {CASO.partes}</p>
             <Link href="/caso/" className="mt-auto mb-1 flex items-center gap-1.5 self-start rounded-md border border-oro px-4 py-1.5 text-[13px] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">
               Leer más <ArrowRight size={14} />
             </Link>
@@ -202,6 +187,7 @@ export function Dashboard() {
             {[...ACONTECIMIENTOS.keys()].reverse().map((i) => {
               const a = ACONTECIMIENTOS[i];
               const on = activo === i;
+              const IconoA = ICONO_ACONTECIMIENTO[a.icono];
               return (
                 <li key={a.id}>
                   <button
@@ -211,7 +197,7 @@ export function Dashboard() {
                     <span className={`relative z-10 h-[11px] w-[11px] rounded-full border-2 border-oro ${on ? "bg-oro2" : "bg-tinta"}`} />
                     <span className="text-suave">{a.fecha}</span>
                     <span className={`truncate font-medium ${on ? "text-oro2" : ""}`}><span className="text-suave">— </span>{a.titulo}</span>
-                    <span className="justify-self-end">{a.bandera && (a.icono === "inspeccion" || a.icono === "detencion") ? <Bandera pais={a.bandera} /> : ICONO_EVENTO[a.icono]}</span>
+                    <span className="justify-self-end">{a.bandera && (a.icono === "inspeccion" || a.icono === "detencion") ? <Bandera pais={a.bandera} /> : <IconoA size={17} className="text-oro" />}</span>
                   </button>
                 </li>
               );

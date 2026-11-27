@@ -10,10 +10,10 @@ import { normalizar } from "@/lib/texto";
 import { Emblema } from "./Emblema";
 
 type Resultado = {
-  tipo: "Acontecimiento" | "Evidencia" | "Persona" | "Testimonio" | "Hecho" | "Sección";
+  tipo: "Acontecimiento" | "Evidencia" | "Persona" | "Testimonio" | "Cargo" | "Sección";
   titulo: string; detalle: string; href: string;
 };
-const ICONO_RESULTADO = { Acontecimiento: Clock, Evidencia: FileText, Persona: User, Testimonio: Mic, Hecho: Scale, "Sección": LayoutGrid };
+const ICONO_RESULTADO = { Acontecimiento: Clock, Evidencia: FileText, Persona: User, Testimonio: Mic, Cargo: Scale, "Sección": LayoutGrid };
 
 function useClickFuera<T extends HTMLElement>(abierto: boolean, cerrar: () => void) {
   const ref = useRef<T>(null);
@@ -66,10 +66,10 @@ export function Header() {
     if (!t) return [];
     const r: Resultado[] = [];
     for (const a of ACONTECIMIENTOS)
-      if (normalizar(`${a.titulo} ${a.lugar} ${a.descripcion} ${a.fecha}`).includes(t))
+      if (normalizar(`${a.id} ${a.titulo} ${a.lugar} ${a.descripcion} ${a.fecha}`).includes(t))
         r.push({ tipo: "Acontecimiento", titulo: a.titulo, detalle: `${a.fecha} · ${a.lugar}`, href: `/cronologia/#${a.id}` });
     for (const e of EVIDENCIAS)
-      if (normalizar(`${e.id} ${e.nombre} ${e.descripcion} ${e.categoria}`).includes(t))
+      if (normalizar(`${e.id} ${e.nombre} ${e.descripcion} ${e.categoria} ${e.folio ?? ""} ${e.fuente}`).includes(t))
         r.push({ tipo: "Evidencia", titulo: `${e.id} · ${e.nombre}`, detalle: e.fecha, href: `/evidencias/#${e.id}` });
     for (const s of SUJETOS)
       if (normalizar(`${s.id} ${s.nombre} ${s.rol} ${s.descripcion}`).includes(t))
@@ -78,8 +78,8 @@ export function Header() {
       if (normalizar(`${x.id} ${x.testigo} ${x.resumen}`).includes(t))
         r.push({ tipo: "Testimonio", titulo: `${x.id} · ${x.testigo}`, detalle: x.calidad, href: `/testimonios/#${x.id}` });
     for (const p of PROPOSICIONES)
-      if (normalizar(`${p.id} ${p.hecho} ${p.elemento}`).includes(t))
-        r.push({ tipo: "Hecho", titulo: `${p.id} · ${p.hecho}`, detalle: p.elemento, href: `/matriz/#${p.id}` });
+      if (normalizar(`${p.id} ${p.cargo} ${p.hecho} ${p.fundamento}`).includes(t))
+        r.push({ tipo: "Cargo", titulo: `${p.id} · ${p.cargo}`, detalle: p.fundamento, href: `/matriz/#${p.id}` });
     if (normalizar(`${CASO.acusado} ${CASO.resumen}`).includes(t))
       r.push({ tipo: "Sección", titulo: `Información del caso`, detalle: `Acusado: ${CASO.acusado}`, href: "/caso/" });
     for (const s of TODAS_LAS_SECCIONES)

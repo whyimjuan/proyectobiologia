@@ -37,7 +37,9 @@ export function VisorEvidencia({
     ["Identificador", <span key="i" className="font-mono text-oro2">{evidencia.id}</span>],
     ["Categoría", `${cat?.codigo} · ${cat?.nombre}`],
     ["Fecha", evidencia.fecha || "—"],
-    ["Fuente", evidencia.fuente || "Por registrar"],
+    ["Folio", evidencia.folio ? <span key="f" className="font-mono">{evidencia.folio}</span> : "—"],
+    ["Emisor", evidencia.fuente || "Por registrar"],
+    ["La presenta", evidencia.presenta || "—"],
     ["Archivos", archivos.length ? archivos.map((a) => `${a.split("/").pop()} (${tipoArchivo(a).toUpperCase()})`).join(", ") : "Pendiente de cargar"],
   ];
 
@@ -84,12 +86,12 @@ export function VisorEvidencia({
             ))}
           </div>
 
-          <h3 className="titulo-seccion mt-6 border-t border-oro pt-3">Hechos que acredita</h3>
+          <h3 className="titulo-seccion mt-6 border-t border-oro pt-3">Cargos que acredita</h3>
           <div className="mt-2 grid gap-1.5">
             {props.length === 0 && <span className="text-[13px] text-suave">No vinculada a la matriz probatoria.</span>}
             {props.map((p) => (
               <Link key={p.id} href={`/matriz/#${p.id}`} className="rounded-md border border-linea2 px-3 py-2 text-[13px] leading-snug hover:border-oro">
-                <span className="font-mono text-oro2">{p.id}</span> · {p.hecho}
+                <span className="font-mono text-oro2">{p.id}</span> · <b className="font-medium">{p.cargo}</b> <span className="text-suave">({p.fundamento})</span>
               </Link>
             ))}
           </div>

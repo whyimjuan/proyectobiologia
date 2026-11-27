@@ -3,12 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  ChevronLeft, ChevronRight, Maximize, Minimize, X, LayoutGrid, Timer, FileText, MapPin, RotateCcw,
+  ChevronLeft, ChevronRight, Maximize, Minimize, X, LayoutGrid, Timer, FileText, MapPin, RotateCcw, Mic, Quote,
 } from "lucide-react";
 import {
-  ACONTECIMIENTOS, CASO, EVIDENCIAS, PROPOSICIONES, SUJETOS, archivosDe, evidenciaPorId, solidez,
+  ACONTECIMIENTOS_CLAVE, CASO, EVIDENCIAS, PROPOSICIONES, SUJETOS, TESTIMONIOS, evidenciaPorId, solidez, type Sitio,
 } from "@/data/caso";
-import { ETIQUETA_CORROBORACION } from "@/lib/corroboracion";
 import { useHash } from "@/lib/useHash";
 import { Bandera } from "@/components/Bandera";
 import { Emblema } from "@/components/Emblema";
@@ -18,13 +17,32 @@ import { ICONO_SUJETO } from "@/components/analisis/Sujetos";
 
 type Diapositiva = { titulo: string; render: (abrir: (id: string) => void) => React.ReactNode };
 
-const FOTO: Record<string, string> = { "AC-01": "/img/campo-agave.jpg", "AC-02": "/img/campo-agave.jpg", "AC-03": "/img/puerto.jpg", "AC-04": "/img/puerto.jpg" };
+const FOTO: Partial<Record<Sitio, string>> = {
+  arandas: "/img/campo-agave.jpg", ruta: "/img/campo-agave.jpg", pacifico: "/img/puerto.jpg", qinzhou: "/img/puerto.jpg",
+};
+const CAPTURA = "/evidencias/P-09-captura.png";
 
 function Rotulo({ children }: { children: React.ReactNode }) {
   return <div className="font-mono text-[clamp(13px,1.1vw,17px)] tracking-[0.14em] text-oro2">{children}</div>;
 }
 function Titulo({ children }: { children: React.ReactNode }) {
   return <h2 className="font-serif mt-2 text-[clamp(40px,4.4vw,76px)] leading-[1.05] font-medium text-[#f6f2e9]">{children}</h2>;
+}
+function BotonPrueba({ id, abrir }: { id: string; abrir: (id: string) => void }) {
+  return (
+    <button onClick={() => abrir(id)} className="inline-flex items-center gap-2 rounded-full border border-oro px-4 py-2 text-[clamp(14px,1.1vw,18px)] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">
+      <FileText size={18} /> {id} · {evidenciaPorId(id)?.nombre}
+    </button>
+  );
+}
+/** Captura de WhatsApp (P-09) en formato de teléfono. */
+function Captura({ abrir, className = "" }: { abrir: (id: string) => void; className?: string }) {
+  return (
+    <button onClick={() => abrir("P-09")} className={`overflow-hidden rounded-[28px] border-[6px] border-[#2a3a4f] shadow-[0_30px_60px_rgba(0,0,0,0.5)] ${className}`} title="Abrir P-09">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={CAPTURA} alt="Captura de WhatsApp: mensajes de Jonathan Ming a la inspectora (P-09)" className="h-full w-auto" />
+    </button>
+  );
 }
 
 const DIAPOSITIVAS: Diapositiva[] = [
@@ -35,74 +53,47 @@ const DIAPOSITIVAS: Diapositiva[] = [
         <div className="absolute inset-0 bg-[url(/img/campo-agave.jpg)] bg-cover bg-center [filter:saturate(.75)_brightness(.85)]" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_0%,rgb(16_34_58/0.88)_45%,rgb(16_34_58/0.2)_100%)]" />
         <div className="relative flex h-full flex-col justify-center px-[7vw]">
-          <div className="flex items-center gap-4"><Emblema size={64} /><Rotulo>{CASO.institucion.toUpperCase()}<br />{CASO.fiscalia.toUpperCase()}</Rotulo></div>
-          <div className="font-mono mt-10 inline-block self-start rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(182_154_101/0.14)] px-4 py-1.5 text-[clamp(14px,1.2vw,20px)] text-oro2">EXPEDIENTE {CASO.expediente}</div>
+          <div className="flex items-center gap-4"><Emblema size={64} /><Rotulo>{CASO.institucion.toUpperCase()}<br />{CASO.causa.toUpperCase()} · CARPETA {CASO.carpeta}</Rotulo></div>
+          <div className="font-mono mt-10 inline-block self-start rounded border border-linea border-l-[3px] border-l-oro bg-[rgb(182_154_101/0.14)] px-4 py-1.5 text-[clamp(14px,1.2vw,20px)] text-oro2">CASO {CASO.caso.toUpperCase()}</div>
           <h1 className="font-serif mt-5 text-[clamp(64px,7.5vw,132px)] leading-none font-medium text-[#f6f2e9]">{CASO.nombre}</h1>
-          <p className="font-serif mt-3 max-w-[48vw] text-[clamp(22px,2.2vw,38px)] text-[#dfe6ec] italic">{CASO.subtitulo}</p>
+          <p className="font-serif mt-3 max-w-[50vw] text-[clamp(22px,2.2vw,38px)] text-[#dfe6ec] italic">{CASO.subtitulo}</p>
           <div className="my-8 h-0.5 w-24 bg-oro" />
-          <div className="text-[clamp(16px,1.4vw,24px)] text-[#dce3ea]">Acusado: <b className="font-medium">{CASO.acusado}</b> · Exposición del equipo de la Fiscalía</div>
+          <div className="text-[clamp(16px,1.4vw,24px)] text-[#dce3ea]">{CASO.partes}</div>
         </div>
       </div>
     ),
   },
   {
-    titulo: "Resumen del caso",
+    titulo: "Teoría del caso",
     render: () => (
-      <div className="grid h-full content-center gap-10 px-[7vw] lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <Rotulo>EL CASO</Rotulo>
-          <Titulo>¿Qué ocurrió?</Titulo>
-          <p className="font-serif mt-6 text-[clamp(22px,2vw,36px)] leading-relaxed text-[#e6ebf0]">{CASO.resumen}</p>
+      <div className="flex h-full flex-col justify-center px-[9vw]">
+        <Rotulo>TEORÍA DEL CASO</Rotulo>
+        <div className="relative mt-8 pl-16">
+          <Quote size={56} className="absolute top-0 left-0 text-oro" />
+          <p className="font-serif text-[clamp(32px,3.4vw,62px)] leading-snug text-[#f6f2e9] italic">{CASO.teoria}</p>
         </div>
-        <dl className="grid content-center gap-5 border-l border-linea pl-10 text-[clamp(17px,1.4vw,24px)]">
-          {[["Material", CASO.material], ["Origen", "Arandas, Jalisco"], ["Salida", "Puerto de Manzanillo"], ["Destino", "China"], ["Detención", "Alemania · septiembre"]].map(([k, v]) => (
-            <div key={k}><dt className="text-[0.7em] tracking-[0.12em] text-suave uppercase">{k}</dt><dd className="font-medium">{v}</dd></div>
+        <div className="mt-12 grid grid-cols-3 gap-6 text-[clamp(16px,1.35vw,23px)]">
+          {["Intentó sobornar y amenazó a una servidora pública.", "Ordenó y pagó un certificado falso.", "Todo para sacar agave azul de México."].map((t, i) => (
+            <div key={t} className="border-t-2 border-oro pt-3"><span className="font-mono text-oro2">PROBAREMOS {i + 1}</span><div className="mt-1">{t}</div></div>
           ))}
-        </dl>
+        </div>
       </div>
     ),
   },
-  ...ACONTECIMIENTOS.map<Diapositiva>((a, i) => ({
-    titulo: a.titulo,
-    render: (abrir) => {
-      const c = ETIQUETA_CORROBORACION[a.corroboracion];
-      const foto = FOTO[a.id];
-      return (
-        <div className="relative h-full overflow-hidden">
-          {foto && <div className="absolute inset-y-0 right-0 w-[48%] bg-cover bg-center [filter:saturate(.7)_brightness(.8)]" style={{ backgroundImage: `url(${foto})` }} />}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_0%,#10223a_48%,rgb(16_34_58/0.35)_75%,rgb(16_34_58/0.15)_100%)]" />
-          <div className="relative flex h-full max-w-[60vw] flex-col justify-center px-[7vw]">
-            <Rotulo>ACONTECIMIENTO {i + 1} DE {ACONTECIMIENTOS.length} · {a.fecha.toUpperCase()}</Rotulo>
-            <Titulo>{a.titulo}</Titulo>
-            <div className="mt-4 flex items-center gap-3 text-[clamp(17px,1.5vw,26px)] text-suave">{a.bandera && <Bandera pais={a.bandera} className="!h-[20px] !w-[30px]" />}<MapPin size={22} /> {a.lugar}</div>
-            <p className="mt-6 text-[clamp(20px,1.8vw,32px)] leading-relaxed text-[#e6ebf0]">{a.descripcion}</p>
-            {!a.fechaExacta && <p className="mt-3 text-[clamp(14px,1.1vw,18px)] text-suave">Fecha exacta no disponible en el expediente.</p>}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Etiqueta clase={c.clase}>{c.texto}</Etiqueta>
-              {a.evidencias.map((id) => (
-                <button key={id} onClick={() => abrir(id)} className="inline-flex items-center gap-2 rounded-full border border-oro px-4 py-2 text-[clamp(14px,1.1vw,18px)] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">
-                  <FileText size={18} /> {id} · {evidenciaPorId(id)?.nombre}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    },
-  })),
   {
-    titulo: "Participantes",
+    titulo: "Los personajes",
     render: () => (
       <div className="flex h-full flex-col justify-center px-[7vw]">
         <Rotulo>SUJETOS Y ENTIDADES</Rotulo>
-        <Titulo>Cada eslabón de la operación</Titulo>
-        <div className="mt-10 grid grid-cols-3 gap-4">
-          {SUJETOS.map((s) => {
+        <Titulo>Quién es quién</Titulo>
+        <div className="mt-10 grid grid-cols-4 gap-4">
+          {SUJETOS.filter((s) => ["S-01", "S-02", "S-03", "S-04", "S-05", "S-06", "S-07", "S-08"].includes(s.id)).map((s) => {
             const I = ICONO_SUJETO[s.tipo];
+            const destacado = s.id === "S-01" ? "border-oro2 bg-[rgb(182_154_101/0.14)]" : s.rol.startsWith("Testigo") ? "border-[rgb(111_176_140/0.6)] bg-[rgb(111_176_140/0.1)]" : "border-linea2";
             return (
-              <div key={s.id} className={`flex items-center gap-4 rounded-xl border p-4 ${s.id === "S-01" ? "border-oro2 bg-[rgb(182_154_101/0.14)]" : "border-linea2"}`}>
+              <div key={s.id} className={`flex items-center gap-4 rounded-xl border p-4 ${destacado}`}>
                 <I size={30} className="shrink-0 text-oro2" />
-                <div><div className="text-[clamp(16px,1.35vw,23px)] font-medium">{s.nombre}</div><div className="text-[clamp(13px,1.05vw,18px)] text-oro2">{s.rol}</div></div>
+                <div><div className="text-[clamp(15px,1.25vw,21px)] leading-tight font-medium">{s.nombre}</div><div className="text-[clamp(12px,1vw,17px)] text-oro2">{s.rol}</div></div>
               </div>
             );
           })}
@@ -110,21 +101,44 @@ const DIAPOSITIVAS: Diapositiva[] = [
       </div>
     ),
   },
+  ...ACONTECIMIENTOS_CLAVE.map<Diapositiva>((a, i) => ({
+    titulo: a.titulo,
+    render: (abrir) => {
+      const foto = a.sitio ? FOTO[a.sitio] : undefined;
+      const conCaptura = a.id === "AC-10";
+      return (
+        <div className="relative h-full overflow-hidden">
+          {foto && <div className="absolute inset-y-0 right-0 w-[48%] bg-cover bg-center [filter:saturate(.7)_brightness(.8)]" style={{ backgroundImage: `url(${foto})` }} />}
+          {foto && <div className="absolute inset-0 bg-[linear-gradient(90deg,#10223a_0%,#10223a_48%,rgb(16_34_58/0.35)_75%,rgb(16_34_58/0.15)_100%)]" />}
+          {conCaptura && <div className="absolute inset-y-[6%] right-[7vw] flex"><Captura abrir={abrir} className="h-full" /></div>}
+          <div className="relative flex h-full max-w-[60vw] flex-col justify-center px-[7vw]">
+            <Rotulo>HECHO CLAVE {i + 1} DE {ACONTECIMIENTOS_CLAVE.length} · {a.fecha.toUpperCase()}{a.hora && ` · ${a.hora} H`}</Rotulo>
+            <Titulo>{a.titulo}</Titulo>
+            <div className="mt-4 flex items-center gap-3 text-[clamp(17px,1.5vw,26px)] text-suave">{a.bandera && <Bandera pais={a.bandera} className="!h-[20px] !w-[30px]" />}<MapPin size={22} /> {a.lugar}</div>
+            <p className="mt-6 text-[clamp(20px,1.8vw,32px)] leading-relaxed text-[#e6ebf0]">{a.descripcion}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {a.evidencias.map((id) => <BotonPrueba key={id} id={id} abrir={abrir} />)}
+            </div>
+          </div>
+        </div>
+      );
+    },
+  })),
   {
-    titulo: "Matriz probatoria",
+    titulo: "Cargos",
     render: () => (
       <div className="flex h-full flex-col justify-center px-[7vw]">
         <Rotulo>LO QUE LA FISCALÍA DEMOSTRARÁ</Rotulo>
-        <Titulo>Hechos y pruebas</Titulo>
+        <Titulo>Cargos y pruebas</Titulo>
         <div className="mt-8 grid gap-2.5">
           {PROPOSICIONES.map((p) => {
-            const s = solidez(p);
-            const sol = SOLIDEZ[s.estado];
+            const sol = SOLIDEZ[solidez(p).estado];
             return (
-              <div key={p.id} className="grid grid-cols-[80px_1fr_260px_150px] items-center gap-5 rounded-lg border border-linea2 px-5 py-3 text-[clamp(15px,1.25vw,22px)]">
+              <div key={p.id} className="grid grid-cols-[70px_1.1fr_1fr_280px_140px] items-center gap-5 rounded-lg border border-linea2 px-5 py-3 text-[clamp(14px,1.2vw,21px)]">
                 <span className="font-mono text-oro2">{p.id}</span>
-                <span>{p.hecho}</span>
-                <span className="font-mono text-[0.8em] text-suave">{[...p.evidencias, ...p.testimonios].join(" · ")}</span>
+                <span className="font-medium">{p.cargo}</span>
+                <span className="text-[0.85em] text-suave">{p.fundamento}</span>
+                <span className="font-mono text-[0.78em] text-suave">{[...p.evidencias, ...p.testimonios].join(" · ")}</span>
                 <Etiqueta clase={sol.clase}>{sol.texto}</Etiqueta>
               </div>
             );
@@ -134,18 +148,40 @@ const DIAPOSITIVAS: Diapositiva[] = [
     ),
   },
   {
-    titulo: "Evidencias",
+    titulo: "Las testigos",
     render: (abrir) => (
       <div className="flex h-full flex-col justify-center px-[7vw]">
+        <Rotulo>TESTIGOS DE LA FISCALÍA</Rotulo>
+        <Titulo>Las dos vivieron los hechos</Titulo>
+        <div className="mt-10 grid grid-cols-2 gap-8">
+          {TESTIMONIOS.map((t, i) => (
+            <div key={t.id} className="rounded-xl border border-linea p-7">
+              <div className="flex items-center gap-3"><Mic size={28} className="text-oro" /><span className="font-mono text-[clamp(13px,1.05vw,18px)] text-oro2">TESTIGO {i + 1} · {i === 0 ? "DECLARA PRIMERO" : "DECLARA AL FINAL"}</span></div>
+              <div className="font-serif mt-3 text-[clamp(26px,2.4vw,42px)] leading-tight">{t.testigo}</div>
+              <div className="text-[clamp(14px,1.1vw,19px)] text-suave">{t.calidad.split("·")[1]}</div>
+              <p className="mt-4 text-[clamp(17px,1.4vw,25px)] leading-relaxed text-[#e6ebf0] italic">{t.resumen}</p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {(t.pruebas ?? []).slice(0, 4).map((id) => (
+                  <button key={id} onClick={() => abrir(id)} className="font-mono rounded-full border border-oro px-3 py-1 text-[clamp(13px,1vw,17px)] text-oro2 hover:bg-[rgb(182_154_101/0.15)]">{id}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    titulo: "Pruebas",
+    render: (abrir) => (
+      <div className="flex h-full flex-col justify-center px-[6vw]">
         <Rotulo>ACERVO PROBATORIO</Rotulo>
-        <Titulo>Evidencias de la Fiscalía</Titulo>
-        <div className="mt-10 grid grid-cols-4 gap-4">
+        <Titulo>{EVIDENCIAS.length} pruebas de la Fiscalía</Titulo>
+        <div className="mt-8 grid grid-cols-7 gap-3">
           {EVIDENCIAS.map((e) => (
-            <button key={e.id} onClick={() => abrir(e.id)} className="rounded-xl border border-linea p-5 text-left hover:border-oro2 hover:bg-[rgb(182_154_101/0.08)]">
-              <FileText size={30} className="text-oro" />
-              <div className="font-mono mt-3 text-[clamp(14px,1.1vw,19px)] text-oro2">{e.id}</div>
-              <div className="text-[clamp(16px,1.3vw,22px)] leading-snug">{e.nombre}</div>
-              <div className="mt-1 text-[clamp(12px,0.95vw,16px)] text-suave">{archivosDe(e).length ? "Abrir documento" : "Archivo pendiente"}</div>
+            <button key={e.id} onClick={() => abrir(e.id)} className={`rounded-lg border p-3 text-left hover:border-oro2 hover:bg-[rgb(182_154_101/0.08)] ${e.destacada ? "border-oro" : "border-linea2"}`}>
+              <div className="font-mono text-[clamp(13px,1vw,17px)] text-oro2">{e.id}</div>
+              <div className="mt-1 text-[clamp(12px,0.95vw,16px)] leading-snug">{e.nombre}</div>
             </button>
           ))}
         </div>
@@ -153,21 +189,20 @@ const DIAPOSITIVAS: Diapositiva[] = [
     ),
   },
   {
-    titulo: "Conclusión",
-    render: () => (
-      <div className="relative h-full overflow-hidden">
-        <div className="absolute inset-0 bg-[url(/img/puerto.jpg)] bg-cover bg-[center_70%] [filter:saturate(.6)_brightness(.6)]" />
-        <div className="absolute inset-0 bg-[rgb(16_34_58/0.82)]" />
-        <div className="relative flex h-full flex-col items-center justify-center px-[10vw] text-center">
-          <Emblema size={84} />
-          <Rotulo>CONCLUSIÓN DE LA FISCALÍA</Rotulo>
-          <p className="font-serif mt-6 text-[clamp(28px,3vw,54px)] leading-snug text-[#f6f2e9]">
-            Aunque no firmó ni despachó, la operación respondió a la empresa de {CASO.acusado}. La Fiscalía solicitará que se le
-            declare responsable del envío ilícito de agave azul.
-          </p>
-          <div className="mt-8 h-0.5 w-24 bg-oro" />
-          <div className="mt-6 text-[clamp(14px,1.1vw,18px)] tracking-[0.14em] text-oro2">JUSTICIA • INVESTIGACIÓN • VERDAD</div>
+    titulo: "Clausura",
+    render: (abrir) => (
+      <div className="relative grid h-full grid-cols-[1fr_auto] items-center gap-[5vw] px-[7vw] py-[5vh]">
+        <div>
+          <Rotulo>ALEGATO DE CLAUSURA</Rotulo>
+          <p className="font-serif mt-6 text-[clamp(34px,3.6vw,66px)] leading-tight text-[#f6f2e9]">«Si no colaboras, esto se va a poner peor para ti.»</p>
+          <p className="mt-2 text-[clamp(15px,1.2vw,20px)] text-suave">Jonathan Ming a la inspectora · 5 ago 2026, 21:47 h · P-09</p>
+          <p className="font-serif mt-8 text-[clamp(26px,2.6vw,46px)] leading-tight text-oro2">«Do it the other way… Approved. Call it consulting.»</p>
+          <p className="mt-2 text-[clamp(15px,1.2vw,20px)] text-suave">Jonathan Ming a Héctor Ruvalcaba · 5 ago 2026, 21:58–22:06 h · P-11</p>
+          <div className="my-8 h-0.5 w-24 bg-oro" />
+          <p className="font-serif text-[clamp(20px,1.8vw,32px)] leading-snug text-[#e6ebf0] italic">{CASO.teoria}</p>
+          <div className="mt-6 text-[clamp(13px,1vw,17px)] tracking-[0.14em] text-oro2">JUSTICIA • INVESTIGACIÓN • VERDAD</div>
         </div>
+        <Captura abrir={abrir} className="h-[82vh]" />
       </div>
     ),
   },
@@ -229,7 +264,7 @@ export function ModoAudiencia() {
       <div className="relative flex items-center gap-3 border-t border-linea bg-[rgb(9_20_34/0.92)] px-5 py-2.5 text-[13px]">
         <div className="absolute inset-x-0 top-0 h-[3px] bg-white/10"><div className="h-full bg-oro2 transition-[width] duration-300" style={{ width: `${((n + 1) / DIAPOSITIVAS.length) * 100}%` }} /></div>
         <span className="text-[11px] font-semibold tracking-[0.12em] text-oro2">MATERIAL FICTICIO — SIMULACIÓN ACADÉMICA</span>
-        <span className="text-suave">· {CASO.expediente} · {d.titulo}</span>
+        <span className="truncate text-suave">· {CASO.causa} · {d.titulo}</span>
         <div className="ml-auto flex items-center gap-2">
           <span className="font-mono flex items-center gap-1.5 text-suave" title="Tiempo de exposición"><Timer size={15} /> {crono.texto}</span>
           <button onClick={crono.reiniciar} className="grid h-8 w-8 place-items-center rounded text-suave hover:text-white" aria-label="Reiniciar cronómetro"><RotateCcw size={15} /></button>
@@ -244,7 +279,7 @@ export function ModoAudiencia() {
 
       {indice && (
         <div className="aparecer absolute inset-x-0 bottom-[54px] z-10 border-t border-linea bg-[rgb(12_26_43/0.97)] p-5">
-          <div className="grid grid-cols-5 gap-3 xl:grid-cols-6">
+          <div className="grid grid-cols-5 gap-3 xl:grid-cols-7">
             {DIAPOSITIVAS.map((x, i) => (
               <button key={x.titulo + i} onClick={() => { ir(i); setIndice(false); }} className={`rounded-lg border px-3 py-3 text-left text-[13px] ${i === n ? "border-oro2 bg-[rgb(182_154_101/0.15)]" : "border-linea2 hover:border-oro"}`}>
                 <span className="font-mono block text-oro2">{String(i + 1).padStart(2, "0")}</span>{x.titulo}

@@ -15,15 +15,22 @@ import { ICONO_SUJETO } from "./Sujetos";
 
 /** Posiciones fijas de la red (legibles en proyector). */
 const POS: Record<string, { x: number; y: number }> = {
+  // Fila superior: dirección del grupo · centro: operación en México · derecha: víctima y autoridades
+  "S-10": { x: -620, y: 0 },
+  "S-09": { x: -620, y: 170 },
   "S-01": { x: 0, y: 0 },
-  "S-02": { x: 0, y: 190 },
-  "S-04": { x: -380, y: 360 },
-  "S-05": { x: 0, y: 400 },
-  "S-06": { x: 380, y: 360 },
-  "S-03": { x: -380, y: 580 },
-  "S-09": { x: 0, y: 640 },
-  "S-07": { x: 380, y: 620 },
-  "S-08": { x: 420, y: 0 },
+  "S-14": { x: 620, y: 0 },
+  "S-02": { x: -310, y: 170 },
+  "S-03": { x: 0, y: 260 },
+  "S-06": { x: -310, y: 400 },
+  "S-07": { x: 0, y: 480 },
+  "S-05": { x: 380, y: 230 },
+  "S-11": { x: 700, y: 400 },
+  "S-12": { x: -310, y: 640 },
+  "S-08": { x: 380, y: 640 },
+  "S-04": { x: -620, y: 860 },
+  "S-15": { x: 0, y: 860 },
+  "S-13": { x: 380, y: 860 },
 };
 
 const COLOR: Record<Corroboracion, string> = { documentado: "#6fb08c", declarado: "#a9bfd4", pendiente: "#dcc48f" };
@@ -88,7 +95,7 @@ export function RedRelaciones() {
     <div className="grid gap-5 pb-4">
       <EncabezadoPagina etiqueta="EXPEDIENTE · VÍNCULOS" titulo="Red de relaciones" subtitulo="Cómo se conectan el acusado, su empresa y cada eslabón del envío.">
         <Chip activo={filtro === "todas"} onClick={() => setFiltro("todas")}>Todas</Chip>
-        {(Object.keys(COLOR) as Corroboracion[]).map((c) => (
+        {(Object.keys(COLOR) as Corroboracion[]).filter((c) => RELACIONES.some((r) => r.corroboracion === c)).map((c) => (
           <Chip key={c} activo={filtro === c} onClick={() => setFiltro(c)}>
             <span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: COLOR[c] }} />
             {c === "documentado" ? "Documentadas" : c === "declarado" ? "Declaradas" : "Pendientes"}

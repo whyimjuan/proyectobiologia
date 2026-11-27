@@ -2,23 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
-import { ACONTECIMIENTOS, LUGARES } from "@/data/caso";
+import { ACONTECIMIENTOS_CLAVE, LUGARES, type LugarId, type Sitio } from "@/data/caso";
 
-/** Encuadre de cada acontecimiento. China y Alemania: vista del país, nunca un punto exacto. */
-const VISTAS: [[number, number], number][] = [
-  [LUGARES.arandas.coord, 8],
-  [[19.9, -103.3], 7],
-  [[28, -180], 2],
-  [LUGARES.china.coord, 3],
-  [LUGARES.alemania.coord, 4],
-];
+/** Encuadre del mapa para cada sitio. */
+const VISTAS: Record<Sitio, [[number, number], number]> = {
+  arandas: [LUGARES.arandas.coord, 8],
+  manzanillo: [LUGARES.manzanillo.coord, 8],
+  ruta: [[19.9, -103.3], 7],
+  pacifico: [[24, -180], 2],
+  qinzhou: [LUGARES.qinzhou.coord, 6],
+  shenzhen: [LUGARES.shenzhen.coord, 6],
+  frankfurt: [LUGARES.frankfurt.coord, 6],
+};
+/** Marcador que se resalta para cada sitio. */
+const MARCADOR: Record<Sitio, LugarId> = {
+  arandas: "arandas", manzanillo: "manzanillo", ruta: "manzanillo", pacifico: "manzanillo",
+  qinzhou: "qinzhou", shenzhen: "shenzhen", frankfurt: "frankfurt",
+};
+/** Índice del acontecimiento clave que se abre al hacer clic en cada lugar. */
+const indiceDe = (l: LugarId) => ACONTECIMIENTOS_CLAVE.findIndex((a) => a.sitio && MARCADOR[a.sitio] === l);
 
 export function MapaRuta({
   activo, onSeleccionar, interactivo = false,
 }: { activo: number | null; onSeleccionar: (i: number) => void; interactivo?: boolean }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<Leaflet.Map | null>(null);
-  const marcadores = useRef<Record<number, Leaflet.Marker>>({});
+  const marcadores = useRef<Partial<Record<LugarId, Leaflet.Marker>>>({});
   const seleccionar = useRef(onSeleccionar);
   const [listo, setListo] = useState(false);
   useEffect(() => {
@@ -38,34 +47,33 @@ export function MapaRuta({
         maxZoom: 12,
       }).addTo(m);
 
-      const A = LUGARES.arandas.coord, M = LUGARES.manzanillo.coord, CN = LUGARES.china.coord, DE = LUGARES.alemania.coord;
-      // Trayecto terrestre aproximado (animado)
-      L.polyline([A, [20.2, -103.2], [19.6, -103.7], M], { color: "#DCC48F", weight: 3, className: "ruta-animada" }).addTo(m);
-      // Trayecto marítimo: esquemático, ruta no especificada en el expediente
-      L.polyline([M, [24, -150], [30, -200], CN], { color: "#DCC48F", weight: 1.5, opacity: 0.55, dashArray: "2 8" })
-        .addTo(m)
-        .bindTooltip("Trayecto marítimo declarado · ruta no especificada", { sticky: true, className: "etiqueta-mapa" });
+      const A = LUGARES.arandas.coord, M = LUGARES.manzanillo.coord, Q = LUGARES.qinzhou.coord;
+      const S = LUGARES.shenzhen.coord, F = LUGARES.frankfurt.coord;
+      // Tramo terrestre Arandas → Manzanillo (aproximado, animado)
+      L.polyline([A, [20.2, -103.2], [19.6, -103.7], M], { color: "#DCC48F", weight: 3, className: "ruta-animada" })
+        .addTo(m).bindTooltip("Traslado terrestre · 6 ago 2026", { sticky: true, className: "etiqueta-mapa" });
+      // Tramo marítimo (esquemático)
+      L.polyline([M, [17, -140], [17, -200], [19, -240], Q], { color: "#DCC48F", weight: 1.8, opacity: 0.7, dashArray: "2 8" })
+        .addTo(m).bindTooltip("MV Pacific Lotus · viaje 26W33 · trazo esquemático", { sticky: true, className: "etiqueta-mapa" });
+      // Órdenes desde la sede (Shenzhen) hacia México
+      L.polyline([S, [40, -200], [32, -130], M], { color: "#a9bfd4", weight: 1.2, opacity: 0.45, dashArray: "1 7" })
+        .addTo(m).bindTooltip("Órdenes y pagos a distancia (correo, WhatsApp, WeChat, banca)", { sticky: true, className: "etiqueta-mapa" });
 
-      const punto = (ll: [number, number], i: number, etiqueta: string, sub: string, dir: "left" | "right") => {
-        const mk = L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="punto-mapa"></div>', iconSize: [16, 16] }) }).addTo(m);
-        mk.bindTooltip(etiqueta + (sub ? `<small>${sub}</small>` : ""), {
-          permanent: true, direction: dir, offset: dir === "right" ? [12, 0] : [-12, 0], className: "etiqueta-mapa",
-        });
-        mk.on("click", () => seleccionar.current(i));
-        marcadores.current[i] = mk;
+      const punto = (id: LugarId, dir: "left" | "right" | "top" | "bottom") => {
+        const l = LUGARES[id];
+        const mk = L.marker(l.coord, { icon: L.divIcon({ className: "", html: '<div class="punto-mapa"></div>', iconSize: [16, 16] }) }).addTo(m);
+        const off: Record<typeof dir, [number, number]> = { right: [12, 0], left: [-12, 0], top: [0, -12], bottom: [0, 12] };
+        mk.bindTooltip(`${l.nombre}<small>${l.detalle}</small>`, { permanent: true, direction: dir, offset: off[dir], className: "etiqueta-mapa" });
+        mk.on("click", () => { const i = indiceDe(id); if (i >= 0) seleccionar.current(i); });
+        marcadores.current[id] = mk;
       };
-      const zona = (ll: [number, number], i: number, etiqueta: string, dir: "left" | "right") => {
-        L.circle(ll, { radius: 900000, color: "#DCC48F", weight: 1, dashArray: "4 6", fillColor: "#DCC48F", fillOpacity: 0.08 })
-          .addTo(m)
-          .on("click", () => seleccionar.current(i));
-        punto(ll, i, etiqueta, "ubicación pendiente", dir);
-      };
-      punto(A, 0, "Arandas, Jalisco", "", "left");
-      punto(M, 2, "Manzanillo, Colima", "", "left");
-      zona(CN, 3, "China", "right");
-      zona(DE, 4, "Alemania", "left");
+      punto("arandas", "right");
+      punto("manzanillo", "left");
+      punto("qinzhou", "bottom");
+      punto("shenzhen", "right");
+      punto("frankfurt", "left");
 
-      m.fitBounds([A, M, CN], { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90] });
+      m.fitBounds([A, M, Q, F], { paddingTopLeft: [40, 80], paddingBottomRight: [40, 90] });
       setListo(true);
     })();
     return () => {
@@ -80,13 +88,13 @@ export function MapaRuta({
   // Mover el mapa al acontecimiento activo
   useEffect(() => {
     const m = mapa.current;
-    if (!m || activo === null) return;
-    const [c, z] = VISTAS[activo];
+    const sitio = activo === null ? null : ACONTECIMIENTOS_CLAVE[activo]?.sitio;
+    if (!m || !sitio) return;
+    const [c, z] = VISTAS[sitio];
     m.flyTo(c, z, { duration: 1.2 });
-    const marcadorDe: Record<number, number> = { 0: 0, 1: 0, 2: 2, 3: 3, 4: 4 };
-    Object.values(marcadores.current).forEach((mk) => mk.getElement()?.firstElementChild?.classList.remove("activo"));
-    marcadores.current[marcadorDe[activo]]?.getElement()?.firstElementChild?.classList.add("activo");
+    Object.values(marcadores.current).forEach((mk) => mk?.getElement()?.firstElementChild?.classList.remove("activo"));
+    marcadores.current[MARCADOR[sitio]]?.getElement()?.firstElementChild?.classList.add("activo");
   }, [activo, listo]);
 
-  return <div ref={contenedor} className="mapa-oscuro absolute inset-0" aria-label={`Mapa de la ruta: ${ACONTECIMIENTOS.length} acontecimientos`} />;
+  return <div ref={contenedor} className="mapa-oscuro absolute inset-0" aria-label={`Mapa de la ruta: ${ACONTECIMIENTOS_CLAVE.length} acontecimientos clave`} />;
 }
