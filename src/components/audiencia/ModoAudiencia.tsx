@@ -18,7 +18,7 @@ const MapaRuta = dynamic(() => import("@/components/dashboard/MapaRuta").then((m
 });
 
 type FaseId = "apertura" | "pruebas" | "clausura";
-type Pantalla = { titulo: string; render: (abrir: (id: string) => void) => React.ReactNode };
+type Pantalla = { titulo: string; sinPie?: boolean; render:(abrir: (id: string) => void) => React.ReactNode };
 type Fase = { id: FaseId; nombre: string; cuando: string; pantallas: Pantalla[] };
 
 const CAPTURA = "/evidencias/P-09-captura.png";
@@ -226,15 +226,8 @@ const FASES: Fase[] = [
       },
       {
         titulo: "Tablero del caso",
-        render: (abrir) => (
-          <Lamina fase="Alegato de clausura">
-            <div className="mb-[1.5vh] text-center">
-              <h2 className="text-[clamp(22px,2vw,36px)] leading-tight font-bold tracking-[0.06em] uppercase">Tablero del caso</h2>
-              <p className="text-[clamp(15px,1.25vw,22px)] italic">«Nunca tocó el agave, pero cada paso lo ordenó y lo pagó él.»</p>
-            </div>
-            <TableroCaso abrir={abrir} />
-          </Lamina>
-        ),
+        sinPie: true,
+        render: (abrir) => <TableroCaso abrir={abrir} />,
       },
       {
         titulo: "Petición",
@@ -345,7 +338,7 @@ export function ModoAudiencia() {
     <div className="hoja fixed inset-0 z-[1800] flex flex-col">
       <div className="relative min-h-0 flex-1">
         {fase && p ? p.render(setEvAbierta) : <Seleccion elegir={elegir} />}
-        {fase && p && (
+        {fase && p && !p.sinPie && (
           <div className="pointer-events-none absolute inset-x-[6vw] bottom-[2.5vh] flex justify-between border-t border-[#111] pt-1.5 text-[clamp(11px,0.9vw,15px)] text-[#333]">
             <span>{CASO.causa} · {fase.nombre}</span>
             <span>Foja {n + 1} de {total}</span>
