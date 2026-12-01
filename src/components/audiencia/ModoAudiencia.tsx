@@ -10,6 +10,7 @@ import {
 import { useHash } from "@/lib/useHash";
 import { VisorEvidencia } from "@/components/visor/VisorEvidencia";
 import { LogoFGR } from "@/components/LogoFGR";
+import { TableroCaso } from "@/components/audiencia/TableroCaso";
 
 const MapaRuta = dynamic(() => import("@/components/dashboard/MapaRuta").then((m) => m.MapaRuta), {
   ssr: false,
@@ -220,6 +221,18 @@ const FASES: Fase[] = [
                 <img src={CAPTURA} alt="Captura de WhatsApp: mensajes de Jonathan Ming a la inspectora (P-09)" className="h-full w-auto" />
               </button>
             </div>
+          </Lamina>
+        ),
+      },
+      {
+        titulo: "Tablero del caso",
+        render: (abrir) => (
+          <Lamina fase="Alegato de clausura">
+            <div className="mb-[1.5vh] text-center">
+              <h2 className="text-[clamp(22px,2vw,36px)] leading-tight font-bold tracking-[0.06em] uppercase">Tablero del caso</h2>
+              <p className="text-[clamp(15px,1.25vw,22px)] italic">«Nunca tocó el agave, pero cada paso lo ordenó y lo pagó él.»</p>
+            </div>
+            <TableroCaso abrir={abrir} />
           </Lamina>
         ),
       },
